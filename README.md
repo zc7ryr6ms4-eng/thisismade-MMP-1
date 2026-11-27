@@ -4,7 +4,7 @@
 
 MMP-1 kombiniert die Gerätefront des [thisismade CDP-2](https://github.com/zc7ryr6ms4-eng/thisismade-CDP-2)
 (rotes 7-Segment-Display mit Pegel, drehende Disc, weiße Tasten, orange Play-Taste) mit einer Mediathek
-im Stil von Apple Music (Seitenleiste, Album-Raster mit Covern, Albumansicht, Titelliste).
+(Seitenleiste, Album-Raster mit Covern, Albumansicht, Titelliste).
 Für **Ubuntu 26.10 / GNOME 51**, läuft auch auf Ubuntu 26.04 LTS und 24.04 LTS.
 
 ![MMP-1](data/screenshot.png)
