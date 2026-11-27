@@ -303,8 +303,9 @@ class Ripper(GObject.Object):
                     pass
         tagger = self.pipe.get_by_name("tagger")
         if tagger is not None and isinstance(tagger, Gst.TagSetter):
-            tagger.merge_tags(_taglist(self.meta, t, self.cover), Gst.TagMergeMode.REPLACE_ALL)
-            tagger.set_tag_merge_mode(Gst.TagMergeMode.KEEP_ALL)  # CD-eigene Tags ignorieren
+            # Standard-Merge (KEEP): unsere Tags haben Vorrang, CD-eigene (z. B. Disc-ID) kommen dazu.
+            # KEEP_ALL/REPLACE_ALL wirken bei Encodern und Muxern in entgegengesetzter Richtung.
+            tagger.merge_tags(_taglist(self.meta, t, self.cover), Gst.TagMergeMode.REPLACE)
         bus = self.pipe.get_bus()
         bus.add_signal_watch()
         bus.connect("message", self._on_msg)

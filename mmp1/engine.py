@@ -222,10 +222,16 @@ class Engine(GObject.Object):
         self.dsp = on
         was, pos = self.state, self.position()
         if self.uri is None or was == "stopped":
+            self.pb.set_state(Gst.State.NULL)
             self._build_filter()
             return
-        self.pb.set_state(Gst.State.READY)
+        # komplett abbauen (NULL), Filter tauschen, an gleicher Stelle neu laden
+        self.pb.set_state(Gst.State.NULL)
+        with self._next_lock:
+            self._next_uri = None
+        self._gapless_switch = False
         self._build_filter()
+        self.pb.set_property("uri", self.uri)
         self._pending = (pos, was == "playing")
         self.pb.set_state(Gst.State.PAUSED)
 
@@ -238,10 +244,11 @@ class Engine(GObject.Object):
         if self.has_pitch:
             self._apply_pitch()        # Filterkette bleibt, nur Tonhöhe umschalten
             return
-        # Ohne soundtouch: Kette neu bauen (geht nur im READY-Zustand)
+        # Ohne soundtouch: Kette neu bauen
         was, pos = self.state, self.position()
-        self.pb.set_state(Gst.State.READY)
+        self.pb.set_state(Gst.State.NULL)
         self._build_filter()
+        self.pb.set_property("uri", self.uri or "")
         if was != "stopped":
             self._pending = (pos, was == "playing")
             self.pb.set_state(Gst.State.PAUSED)

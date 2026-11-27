@@ -81,11 +81,15 @@ parts:
   cleanup:
     after: [mmp-1]
     plugin: nil
-    build-snaps: [core24, gnome-46-2404]
     override-prime: |
       set -eux
-      for snap in core24 gnome-46-2404; do
-        cd "/snap/$snap/current"
+      ls /snap
+      # Die gnome-Extension installiert das passende SDK (gnome-XX-2404-sdk) – genau gegen
+      # dessen Laufzeit bereinigen, damit nur Bibliotheken bleiben, die dort fehlen.
+      for dir in /snap/core24/current /snap/gnome-*-2404-sdk/current; do
+        [ -d "$dir" ] || continue
+        echo "Bereinige gegen $dir"
+        cd "$dir"
         find . -type f,l -exec rm -f "$CRAFT_PRIME/{}" \;
       done
       for cruft in bug lintian man; do

@@ -810,6 +810,7 @@ class MMPApp(Adw.Application):
             self.win.screenshot(os.path.join(out, name + ".png"))
 
     def _selftest_scanned(self):
+        print("STEP _selftest_scanned", self.__dict__.get("_st_fmt_i", ""), flush=True)
         r = self.res
         r["tracks"] = len(self.library.tracks)
         r["albums"] = len(self.library.albums())
@@ -820,6 +821,7 @@ class MMPApp(Adw.Application):
         return False
 
     def _selftest_play(self):
+        print("STEP _selftest_play", self.__dict__.get("_st_fmt_i", ""), flush=True)
         self._shot("01-alben")
         if not self.library.tracks:
             print("SELFTEST FAILED keine Titel gefunden", json.dumps(self.res, default=str))
@@ -835,6 +837,7 @@ class MMPApp(Adw.Application):
         return False
 
     def _selftest_check_play(self):
+        print("STEP _selftest_check_play", self.__dict__.get("_st_fmt_i", ""), flush=True)
         r = self.res
         r["state"] = self.engine.state
         r["pos1_s"] = self.engine.position() / 1e9
@@ -848,6 +851,7 @@ class MMPApp(Adw.Application):
         return False
 
     def _selftest_tempo(self):
+        print("STEP _selftest_tempo", self.__dict__.get("_st_fmt_i", ""), flush=True)
         r = self.res
         r["tempo_state"] = self.engine.state
         r["tempo_dsp"] = not self.engine.bitperfect()
@@ -862,6 +866,7 @@ class MMPApp(Adw.Application):
         return False
 
     def _selftest_formats(self):
+        print("STEP _selftest_formats", self.__dict__.get("_st_fmt_i", ""), flush=True)
         r = self.res
         if self._st_fmt_i > 0:
             t = self._st_tracks[self._st_fmt_i - 1]
@@ -878,6 +883,7 @@ class MMPApp(Adw.Application):
         return False
 
     def _selftest_rip(self):
+        print("STEP _selftest_rip", self.__dict__.get("_st_fmt_i", ""), flush=True)
         rp = self._ripper_mod
         out = os.path.join(GLib.get_tmp_dir(), "mmp1-rip-test")
         meta = {"artist": "Testinterpret", "album": "Test-CD", "year": "2026", "genre": "Test",
@@ -896,6 +902,7 @@ class MMPApp(Adw.Application):
         self._selftest_rip_next()
 
     def _selftest_rip_next(self):
+        print("STEP _selftest_rip_next", self.__dict__.get("_st_fmt_i", ""), flush=True)
         if not self._st_rip_fmts:
             return self._selftest_finish()
         fmt = self._st_rip_fmts.pop(0)
@@ -925,6 +932,7 @@ class MMPApp(Adw.Application):
         return False
 
     def _selftest_finish(self):
+        print("STEP _selftest_finish", self.__dict__.get("_st_fmt_i", ""), flush=True)
         r = self.res
         r["formats_expected"] = int(os.environ.get("MMP1_SELFTEST_COUNT", "0"))
         r["levels"] = self._st_levels
