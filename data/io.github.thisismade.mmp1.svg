@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e6e6e4"/>
+    </linearGradient>
+  </defs>
+  <rect x="16" y="26" width="224" height="212" rx="40" fill="#000" opacity="0.28"/>
+  <rect x="16" y="18" width="224" height="212" rx="40" fill="url(#body)"/>
+  <!-- Mediathek: Cover-Raster -->
+  <rect x="34" y="94" width="52" height="52" rx="7" fill="#ff6600"/>
+  <rect x="34" y="154" width="52" height="52" rx="7" fill="#2a2a2d"/>
+  <rect x="94" y="154" width="52" height="52" rx="7" fill="#cfcfcf"/>
+  <!-- CDP-2-Display -->
+  <rect x="34" y="34" width="188" height="48" rx="9" fill="#120a0a"/>
+  <g fill="#ff2a18">
+    <rect x="46" y="44" width="12" height="20" rx="2"/><rect x="62" y="44" width="12" height="20" rx="2"/>
+    <rect x="84" y="44" width="12" height="20" rx="2"/><rect x="100" y="44" width="12" height="20" rx="2"/>
+    <rect x="118" y="49" width="3" height="3"/><rect x="118" y="57" width="3" height="3"/>
+    <rect x="126" y="44" width="12" height="20" rx="2"/><rect x="142" y="44" width="12" height="20" rx="2"/>
+  </g>
+  <g fill="#ff2a18"><rect x="46" y="70" width="70" height="4" rx="1"/></g>
+  <rect x="166" y="46" width="44" height="5" rx="1.5" fill="#ff2a18"/>
+  <rect x="166" y="55" width="34" height="5" rx="1.5" fill="#ff2a18"/>
+  <rect x="200" y="55" width="8" height="5" rx="1.5" fill="#ff9a24"/>
+  <!-- Disc -->
+  <circle cx="170" cy="150" r="58" fill="#d9d9d7"/>
+  <circle cx="170" cy="150" r="52" fill="#fbfbfa" stroke="#bdbdbf" stroke-width="1.5"/>
+  <circle cx="170" cy="150" r="32" fill="#efefed" stroke="#bdbdbf" stroke-width="1.2"/>
+  <circle cx="170" cy="150" r="10" fill="#d0d0d0"/>
+  <circle cx="170" cy="150" r="4.5" fill="#ff6600"/>
+  <rect x="206" y="146" width="12" height="7" fill="#ff6600"/>
+</svg>

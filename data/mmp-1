@@ -1,0 +1,10 @@
+#!/bin/sh
+# Startprogramm von MMP-1
+HERE="$(dirname "$(readlink -f "$0")")"
+for d in "$HERE/../share/mmp-1" /usr/share/mmp-1; do
+  if [ -d "$d/mmp1" ]; then
+    export PYTHONPATH="$d${PYTHONPATH:+:$PYTHONPATH}"
+    break
+  fi
+done
+exec python3 -m mmp1 "$@"

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.thisismade.mmp1</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>BSD-3-Clause</project_license>
+  <name>MMP-1</name>
+  <summary>Music library player with CDP-2 display and CD import</summary>
+  <summary xml:lang="de">Musik-Mediathek-Player mit CDP-2-Display und CD-Import</summary>
+  <developer id="io.github.thisismade">
+    <name>thisismade</name>
+  </developer>
+  <description>
+    <p>All your music in one place: a library with albums, artists, songs, genres and playlists,
+    combined with the red LED display, spinning disc and keys of the thisismade CDP-2.</p>
+    <ul>
+      <li>Up to 40 music folders (locations), browsable on their own or as one library</li>
+      <li>Plays every format GStreamer supports, bit-perfect (no resampling, no software volume)</li>
+      <li>Shows artist, file type and resolution in the display</li>
+      <li>Album artwork from files and folders; missing covers are found online and saved</li>
+      <li>Import audio CDs with error correction, MusicBrainz metadata and cover art</li>
+    </ul>
+    <p xml:lang="de">Alle Musik an einem Platz: Mediathek mit Alben, Künstlern, Titeln, Genres und Playlists,
+    kombiniert mit rotem LED-Display, drehender Disc und Tasten des thisismade CDP-2.</p>
+  </description>
+  <launchable type="desktop-id">io.github.thisismade.mmp1.desktop</launchable>
+  <url type="homepage">https://github.com/zc7ryr6ms4-eng/thisismade-MMP-1</url>
+  <url type="bugtracker">https://github.com/zc7ryr6ms4-eng/thisismade-MMP-1/issues</url>
+  <screenshots>
+    <screenshot type="default">
+      <image>https://raw.githubusercontent.com/zc7ryr6ms4-eng/thisismade-MMP-1/main/data/screenshot.png</image>
+    </screenshot>
+  </screenshots>
+  <content_rating type="oars-1.1"/>
+  <provides>
+    <binary>mmp-1</binary>
+  </provides>
+  <releases>
+    <release version="1.0.0" date="2026-11-27"/>
+  </releases>
+</component>

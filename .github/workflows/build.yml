@@ -1,0 +1,169 @@
+name: Build, Test & Release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Release-Tag (z. B. v1.0.0) – leer = kein Release"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+env:
+  GSK_RENDERER: cairo
+  DEBIAN_FRONTEND: noninteractive
+
+jobs:
+  unit:
+    name: Logik-Tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest tests.test_unit -v
+      - name: Netz-Test (MusicBrainz, Cover Art Archive, iTunes)
+        run: python3 tests/test_net.py | tee net.log
+        continue-on-error: true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results-net
+          path: net.log
+
+  deb:
+    name: .deb bauen + Selbsttest (Ubuntu ${{ matrix.ubuntu }})
+    needs: unit
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        ubuntu: ["24.04", "26.04", "26.10"]
+    container: ubuntu:${{ matrix.ubuntu }}
+    steps:
+      - name: Grundwerkzeuge
+        run: apt-get update && apt-get install -y python3 git ca-certificates
+      - uses: actions/checkout@v4
+      - name: .deb bauen
+        run: bash build-deb.sh
+      - name: .deb installieren (zieht alle Abhängigkeiten)
+        run: |
+          apt-get install -y ./dist/mmp-1_*_all.deb
+          apt-get install -y xvfb xauth dbus-x11 gstreamer1.0-tools fonts-inter adwaita-icon-theme desktop-file-utils appstream
+      - name: Metadaten prüfen
+        run: |
+          desktop-file-validate data/io.github.thisismade.mmp1.desktop
+          appstreamcli validate --no-net data/io.github.thisismade.mmp1.metainfo.xml || true
+      - name: Umgebung prüfen (Codecs, CD-Quelle, Import-Formate)
+        run: mmp-1 --check | tee check.log
+      - name: Test-Mediathek in vielen Formaten erzeugen
+        run: |
+          mkdir -p "$HOME/testmusik"
+          N=$(bash tests/make_testlib.sh "$HOME/testmusik")
+          echo "MMP1_SELFTEST_COUNT=$N" >> "$GITHUB_ENV"
+          echo "Erzeugt: $N Dateien"
+      - name: Selbsttest (Mediathek, Wiedergabe aller Formate, Bit-perfect, Tempo, CD-Import, Screenshots)
+        run: |
+          mkdir -p shots
+          MMP1_SELFTEST="$HOME/testmusik" MMP1_SCREENSHOTS="$PWD/shots" \
+            timeout 200 dbus-run-session -- xvfb-run -a -s "-screen 0 1400x900x24" mmp-1 2>&1 | tee selftest.log
+          grep -q "SELFTEST OK" selftest.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results-${{ matrix.ubuntu }}
+          path: |
+            check.log
+            selftest.log
+            shots/*.png
+      - uses: actions/upload-artifact@v4
+        if: matrix.ubuntu == '26.10'
+        with:
+          name: deb
+          path: dist/*.deb
+
+  snap:
+    name: Snap bauen + prüfen
+    needs: unit
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: snapcore/action-build@v1
+        id: build
+      - name: Snap installieren und prüfen
+        run: |
+          sudo snap install --dangerous ${{ steps.build.outputs.snap }}
+          snap run mmp-1 --version | tee snap.log
+          snap run mmp-1 --check 2>&1 | tee -a snap.log
+      - name: Selbsttest im Snap
+        continue-on-error: true
+        run: |
+          sudo apt-get update && sudo apt-get install -y xvfb dbus-x11 gstreamer1.0-tools gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-plugins-ugly gstreamer1.0-libav
+          mkdir -p "$HOME/testmusik" "$HOME/snapshots"
+          N=$(bash tests/make_testlib.sh "$HOME/testmusik")
+          MMP1_SELFTEST="$HOME/testmusik" MMP1_SELFTEST_COUNT=$N MMP1_SCREENSHOTS="$HOME/snapshots" \
+            timeout 200 dbus-run-session -- xvfb-run -a -s "-screen 0 1400x900x24" snap run mmp-1 2>&1 | tee -a snap.log
+          cp "$HOME"/snapshots/*.png . 2>/dev/null || true
+          grep -q "SELFTEST OK" snap.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results-snap
+          path: |
+            snap.log
+            *.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: snap
+          path: ${{ steps.build.outputs.snap }}
+
+  results:
+    name: Ergebnisse in Branch ci-results ablegen
+    if: always() && github.event_name != 'pull_request'
+    needs: [unit, deb, snap]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: results-*
+          path: out
+      - name: Push nach ci-results
+        run: |
+          cd out
+          {
+            echo "commit: ${GITHUB_SHA}"
+            echo "unit: ${{ needs.unit.result }}"
+            echo "deb: ${{ needs.deb.result }}"
+            echo "snap: ${{ needs.snap.result }}"
+            echo "run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          } > SUMMARY.txt
+          git init -q -b ci-results
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add -A
+          git commit -qm "CI-Ergebnisse für ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" ci-results
+
+  release:
+    name: GitHub-Release (.deb + Snap)
+    if: startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != ''
+    needs: [deb, snap]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.release_tag || github.ref_name }}
+          name: MMP-1 ${{ inputs.release_tag || github.ref_name }}
+          body_path: RELEASE_NOTES.md
+          files: |
+            artifacts/deb/*.deb
+            artifacts/snap/*.snap
+            install.sh

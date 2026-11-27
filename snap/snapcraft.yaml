@@ -1,0 +1,77 @@
+name: mmp-1
+title: MMP-1
+base: core24
+version: '1.0.0'
+summary: Musik-Mediathek-Player mit CDP-2-Display und CD-Import
+description: |
+  Alle Musik an einem Platz: Mediathek mit Alben, Künstlern, Titeln, Genres und
+  Playlists, kombiniert mit dem roten LED-Display und der Disc des thisismade CDP-2.
+  Bis zu 40 Musikordner, bit-perfect-Wiedergabe aller GStreamer-Formate,
+  Album-Artwork mit automatischer Cover-Suche und Import von Audio-CDs.
+license: BSD-3-Clause
+website: https://github.com/zc7ryr6ms4-eng/thisismade-MMP-1
+icon: data/io.github.thisismade.mmp1.svg
+grade: stable
+confinement: strict
+platforms:
+  amd64:
+
+slots:
+  mpris:
+    interface: mpris
+    name: mmp1
+
+apps:
+  mmp-1:
+    command: usr/bin/mmp-1
+    desktop: usr/share/applications/io.github.thisismade.mmp1.desktop
+    common-id: io.github.thisismade.mmp1
+    extensions: [gnome]
+    plugs:
+      - home
+      - removable-media
+      - network
+      - audio-playback
+      - optical-drive
+      - mount-observe
+      - hardware-observe
+    slots:
+      - mpris
+    environment:
+      PYTHONPATH: $SNAP/usr/share/mmp-1:$SNAP/usr/lib/python3/dist-packages
+      GST_PLUGIN_SYSTEM_PATH: $SNAP/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/gstreamer-1.0
+      GST_PLUGIN_SCANNER: $SNAP/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/gstreamer1.0/gstreamer-1.0/gst-plugin-scanner
+      GI_TYPELIB_PATH: $SNAP/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/girepository-1.0:$SNAP/gnome-platform/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/girepository-1.0:$SNAP/gnome-platform/usr/lib/girepository-1.0
+
+parts:
+  mmp-1:
+    plugin: dump
+    source: .
+    override-build: |
+      install -d $CRAFT_PART_INSTALL/usr/share/mmp-1/mmp1 $CRAFT_PART_INSTALL/usr/bin \
+                 $CRAFT_PART_INSTALL/usr/share/applications $CRAFT_PART_INSTALL/usr/share/metainfo \
+                 $CRAFT_PART_INSTALL/usr/share/icons/hicolor/scalable/apps
+      install -m644 mmp1/*.py $CRAFT_PART_INSTALL/usr/share/mmp-1/mmp1/
+      install -m755 data/mmp-1 $CRAFT_PART_INSTALL/usr/bin/mmp-1
+      sed 's|^Icon=.*|Icon=${SNAP}/usr/share/icons/hicolor/scalable/apps/io.github.thisismade.mmp1.svg|' \
+          data/io.github.thisismade.mmp1.desktop > $CRAFT_PART_INSTALL/usr/share/applications/io.github.thisismade.mmp1.desktop
+      install -m644 data/io.github.thisismade.mmp1.metainfo.xml $CRAFT_PART_INSTALL/usr/share/metainfo/
+      install -m644 data/io.github.thisismade.mmp1.svg $CRAFT_PART_INSTALL/usr/share/icons/hicolor/scalable/apps/
+    stage-packages:
+      - python3-gi
+      - python3-gi-cairo
+      - python3-cairo
+      - python3-mutagen
+      - gir1.2-gstreamer-1.0
+      - gir1.2-gst-plugins-base-1.0
+      - gstreamer1.0-plugins-base
+      - gstreamer1.0-plugins-good
+      - gstreamer1.0-plugins-bad
+      - gstreamer1.0-plugins-ugly
+      - gstreamer1.0-libav
+      - gstreamer1.0-pipewire
+      - gstreamer1.0-pulseaudio
+      - eject
+    prime:
+      - -usr/share/doc
+      - -usr/share/man

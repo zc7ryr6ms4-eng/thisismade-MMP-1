@@ -1,0 +1,22 @@
+[Desktop Entry]
+Type=Application
+Name=MMP-1
+GenericName=Musik-Mediathek
+GenericName[en]=Music Library Player
+Comment=Musik-Mediathek-Player mit CDP-2-Display, bit-perfect und CD-Import
+Comment[en]=Music library player with CDP-2 display, bit-perfect playback and CD ripping
+Exec=mmp-1 %U
+Icon=io.github.thisismade.mmp1
+Terminal=false
+Categories=AudioVideo;Audio;Player;GTK;GNOME;
+Keywords=music;library;mediathek;cd;rip;import;flac;mp3;player;musik;bitperfect;hires;
+StartupNotify=true
+SingleMainWindow=true
+DBusActivatable=false
+MimeType=audio/mpeg;audio/flac;audio/x-flac;audio/ogg;audio/x-vorbis+ogg;audio/opus;audio/x-opus+ogg;audio/x-wav;audio/wav;audio/aac;audio/mp4;audio/x-m4a;audio/x-aiff;audio/x-ms-wma;audio/x-ape;audio/x-wavpack;audio/x-matroska;audio/x-musepack;audio/x-tta;audio/x-dsf;audio/x-dff;audio/webm;audio/x-mpegurl;audio/x-scpls;x-content/audio-cdda;
+Actions=ImportCD;
+
+[Desktop Action ImportCD]
+Name=Audio-CD importieren
+Name[en]=Import audio CD
+Exec=mmp-1 cdda://
