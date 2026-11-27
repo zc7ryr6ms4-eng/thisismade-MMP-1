@@ -95,8 +95,9 @@ def best_match(cands, artist, album):
     """Bester Treffer für das automatische Einsetzen – nur bei eindeutigem Titel."""
     want_album, want_artist = _norm(album), _norm(artist)
     for c in cands:
-        if _norm(c["title"]) == want_album and (not want_artist or want_artist in _norm(c["artist"])
-                                                 or _norm(c["artist"]) in want_artist):
+        have = _norm(c["artist"])
+        if _norm(c["title"]) == want_album and (not want_artist or (have and (want_artist in have
+                                                                             or have in want_artist))):
             return c
     return None
 

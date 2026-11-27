@@ -95,8 +95,13 @@ class Mpris:
 
     # --------------------------------------------------------------- Methoden
     def _call(self, _conn, _sender, _path, iface, method, params, inv):
+        try:
+            self._dispatch(method, params.unpack())
+        finally:
+            inv.return_value(None)
+
+    def _dispatch(self, method, args):
         c = self.ctl
-        args = params.unpack()
         if method == "Raise":
             c.mpris_raise()
         elif method == "Quit":
@@ -120,7 +125,6 @@ class Mpris:
                 c.seek_to(args[1] * 1000)
         elif method == "OpenUri":
             c.open_uris([args[0]])
-        inv.return_value(None)
 
     def _trackid(self):
         return "/io/github/thisismade/mmp1/track/%d" % max(0, self.ctl.index)

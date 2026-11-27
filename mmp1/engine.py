@@ -86,13 +86,20 @@ class Engine(GObject.Object):
         if self.dsp and self.has_pitch:
             parts.append("pitch name=pitch")
             parts.append("audioconvert")
-        if self.has_level:
-            parts.append("level name=lvl interval=40000000 post-messages=true")
-        if not parts:
-            parts.append("identity")
-        elif self.dsp:
+        if self.dsp:
+            if self.has_level:
+                parts.append("level name=lvl interval=40000000 post-messages=true")
             parts.append("audioconvert")
-        bin_ = Gst.parse_bin_from_description(" ! ".join(parts), True)
+            desc = " ! ".join(parts)
+        elif self.has_level:
+            # Bit-perfect: der Pegelmesser hängt in einem Seitenzweig (mit eigenem audioconvert),
+            # damit er dem Hauptpfad kein Sample-Format (z. B. S32 statt S24) aufzwingt.
+            desc = ("tee name=t ! queue name=main max-size-buffers=0 max-size-time=200000000 "
+                    "t. ! queue leaky=downstream max-size-buffers=8 ! audioconvert ! "
+                    "level name=lvl interval=40000000 post-messages=true ! fakesink sync=false async=false")
+        else:
+            desc = "identity"
+        bin_ = Gst.parse_bin_from_description(desc, True)
         self._pitch = bin_.get_by_name("pitch")
         self.pb.set_property("audio-filter", bin_)
         self._apply_pitch()
@@ -110,6 +117,7 @@ class Engine(GObject.Object):
         self.uri = uri
         self.tags = {}
         self.cover = None
+        self._gapless_switch = False
         self.pb.set_property("uri", uri)
         self._pending = (start_ns, play)
         self.pb.set_state(Gst.State.PAUSED)
@@ -149,10 +157,12 @@ class Engine(GObject.Object):
     def stop(self):
         self.pb.set_state(Gst.State.READY)
         self._pending = None
+        self._gapless_switch = False
         self._set_state("stopped")
 
     def unload(self):
         self.pb.set_state(Gst.State.NULL)
+        self._gapless_switch = False
         self.uri = None
         self._set_state("stopped")
 
@@ -281,7 +291,8 @@ class Engine(GObject.Object):
         self.pb.set_property("volume", max(0.0, min(1.0, v)))
 
     def bitperfect(self):
-        return not self.dsp
+        """Samples unverändert: Tempo 100 % und Lautstärke 100 % (sonst skaliert PipeWire digital)."""
+        return not self.dsp and abs(self.get_volume() - 1.0) < 1e-6
 
     def get_volume(self):
         return self.pb.get_property("volume")

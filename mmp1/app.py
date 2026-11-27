@@ -53,7 +53,7 @@ def music_dir():
 
 DEFAULTS = {
     "locations": [],
-    "volume": 80,
+    "volume": 100,                  # 100 % = bit-perfect
     "repeat": 0,
     "shuffle": False,
     "keylock": False,
@@ -295,10 +295,18 @@ class MMPApp(Adw.Application):
         def done(new, removed):
             GLib.idle_add(self._scan_done, new, removed)
 
+        if self.library.scanning():
+            self._rescan_pending = True      # z. B. mehrere Orte auf einmal hinzugefügt
+            return
         if self.library.scan(locs, progress, done):
             self.win.set_scan_status("Mediathek wird gelesen …")
 
     def _scan_done(self, new, removed):
+        if getattr(self, "_rescan_pending", False):
+            self._rescan_pending = False
+            self.win.refresh_all()
+            GLib.idle_add(lambda: (self.rescan(), False)[1])
+            return False
         self.win.set_scan_status(None)
         self.win.refresh_all()
         if new or removed:
@@ -309,6 +317,12 @@ class MMPApp(Adw.Application):
             w, self._scan_waiter = self._scan_waiter, None
             w()
         return False
+
+    def open_uris(self, uris):
+        from .util import uri_to_path
+        if any(u.startswith("cdda://") for u in uris):
+            self.win and self.win.show_view("cd")
+        self.open_paths([p for p in (uri_to_path(u) for u in uris) if p])
 
     def open_paths(self, paths):
         """Dateien/Ordner/Playlists direkt abspielen (auch außerhalb der Orte)."""
@@ -357,7 +371,7 @@ class MMPApp(Adw.Application):
                 if self.library.cancel:
                     break
                 data = coverart.find_and_fetch(a["artist"], a["album"])
-                tried[a["key"]] = time.time()
+                GLib.idle_add(tried.__setitem__, a["key"], time.time())   # Einstellungen nur im Hauptthread ändern
                 if data:
                     self.library.set_album_cover(a["tracks"], data, write_folder=to_folder)
                     found += 1
@@ -409,6 +423,7 @@ class MMPApp(Adw.Application):
         self.win and self.win.queue_changed()
 
     def _make_order(self, keep):
+        self._next_round = None
         self.order = list(range(len(self.queue)))
         if self.settings["shuffle"] and self.queue:
             random.shuffle(self.order)
@@ -421,8 +436,7 @@ class MMPApp(Adw.Application):
         if not (0 <= i < len(self.queue)):
             return
         self.index = i
-        if i in self.order:
-            self.opos = self.order.index(i)
+        self._advance_to(i)
         t = self.queue[i]
         self._played_marked = None
         self.engine.load(t["uri"], play=play, start_ns=start_ns)
@@ -435,6 +449,7 @@ class MMPApp(Adw.Application):
         self._mpris("Metadata", "PlaybackStatus", "CanGoNext", "CanGoPrevious", "CanPlay")
 
     def _next_in_order(self, wrap):
+        """Nächster Index – ohne Seiteneffekt (neu gemischt wird erst beim echten Wechsel)."""
         if not self.order:
             return None
         if self.settings["repeat"] == 2:
@@ -443,13 +458,29 @@ class MMPApp(Adw.Application):
         if p >= len(self.order):
             if not wrap:
                 return None
-            if self.settings["shuffle"]:
-                random.shuffle(self.order)
+            if self.settings["shuffle"] and len(self.order) > 1:
+                if getattr(self, "_next_round", None) is None:
+                    nr = list(self.order)
+                    random.shuffle(nr)
+                    if nr[0] == self.index:
+                        nr.append(nr.pop(0))
+                    self._next_round = nr
+                return self._next_round[0]
             p = 0
         return self.order[p]
 
+    def _advance_to(self, nxt):
+        """Reihenfolge nachziehen, wenn am Ende einer gemischten Runde neu begonnen wird."""
+        if getattr(self, "_next_round", None) is not None and nxt == self._next_round[0] \
+                and self.opos >= len(self.order) - 1:
+            self.order = self._next_round
+        self._next_round = None
+        if nxt in self.order:
+            self.opos = self.order.index(nxt)
+
     def _prepare_next(self):
         nxt = self._next_in_order(self.settings["repeat"] == 1)
+        self._prepared = nxt
         if nxt is not None and not self.queue[nxt]["uri"].startswith("cdda://"):
             self.engine.set_next_uri(self.queue[nxt]["uri"])
         else:
@@ -527,8 +558,11 @@ class MMPApp(Adw.Application):
     def set_level(self, v):
         v = int(max(0, min(100, v)))
         self.settings["volume"] = v
-        self.engine.set_volume((v / 100.0) ** 2)      # gehörrichtige Kurve
+        self.engine.set_volume((v / 100.0) ** 2)      # gehörrichtige Kurve; 100 % = 1.0 = bit-perfect
         self._mpris("Volume")
+        if self.win and abs(self.win.vol.get_value() - v) > 0.5:
+            self.win.vol.set_value(v)
+        self.win and self.win.modes_changed()
 
     @property
     def level(self):
@@ -611,10 +645,10 @@ class MMPApp(Adw.Application):
             self.play_index(nxt, play=True)
 
     def _on_gapless(self, _e):
-        nxt = self._next_in_order(self.settings["repeat"] == 1)
+        nxt = getattr(self, "_prepared", None)      # genau der Titel, den die Engine jetzt spielt
         if nxt is not None:
             self.index = nxt
-            self.opos = self.order.index(nxt)
+            self._advance_to(nxt)
         self._played_marked = None
         self._prepare_next()
         self._after_track_change()
@@ -627,8 +661,14 @@ class MMPApp(Adw.Application):
             GLib.timeout_add(400, lambda: (self.next_track(), False)[1])
 
     def _on_missing_plugin(self, _e, desc, detail):
-        self.flash_toast("Für dieses Format fehlt ein Codec: %s – wird nachinstalliert …" % desc)
-        install_missing([detail], lambda r: GLib.idle_add(self.flash_toast, "Codec-Installation beendet"))
+        asked = self.__dict__.setdefault("_codec_asked", set())
+        if detail in asked:
+            return
+        asked.add(detail)
+        if install_missing([detail], lambda r: GLib.idle_add(self.flash_toast, "Codec-Installation beendet")):
+            self.flash_toast("Für dieses Format fehlt ein Codec: %s – GNOME Software bietet ihn an …" % desc)
+        else:
+            self.flash_toast("Codec fehlt: %s – bitte über „Software“ nachinstallieren" % desc)
 
     def _on_level(self, _e, l, r):
         self.vu_target = [l, r]

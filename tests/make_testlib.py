@@ -55,8 +55,10 @@ def run(desc, setup=None):
 n = 0
 for folder, name, title, artist, album, nr, caps, enc in FILES:
     path = os.path.join(folder, name)
-    desc = ("audiotestsrc num-buffers=130 freq=%d ! audio/x-raw,channels=2,%s ! audioconvert ! "
-            "taginject name=tags ! %s ! filesink name=out" % (300 + nr * 40, caps, enc))
+    rate = int(caps.split("rate=")[1].split(",")[0])
+    desc = ("audiotestsrc num-buffers=50 samplesperbuffer=%d freq=%d ! audio/x-raw,channels=2,%s ! "
+            "audioconvert ! taginject name=tags ! %s ! filesink name=out"
+            % (rate // 10, 300 + nr * 40, caps, enc))
 
     def setup(p, path=path, title=title, artist=artist, album=album, nr=nr):
         p.get_by_name("out").set_property("location", path)

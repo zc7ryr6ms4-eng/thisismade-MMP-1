@@ -37,8 +37,10 @@ FORMATS = {
               ("lamemp3enc", "xingmux", "id3v2mux")),
     "aac": ("AAC 256 kbit/s (.m4a)", "m4a",
             "fdkaacenc bitrate=256000 ! mp4mux name=tagger faststart=true", ("fdkaacenc", "mp4mux")),
-    "opus": ("Opus 192 kbit/s", "opus",
-             "opusenc name=tagger bitrate=192000 ! oggmux", ("opusenc", "oggmux")),
+    # Opus kennt nur 48 kHz – hier (und nur hier) wird zwangsläufig umgerechnet.
+    "opus": ("Opus 192 kbit/s (48 kHz)", "opus",
+             "audioresample quality=10 ! opusenc name=tagger bitrate=192000 ! oggmux",
+             ("audioresample", "opusenc", "oggmux")),
     "ogg": ("Ogg Vorbis (Qualität 7)", "ogg",
             "vorbisenc name=tagger quality=0.7 ! oggmux", ("vorbisenc", "oggmux")),
     "wavpack": ("WavPack (verlustfrei)", "wv",

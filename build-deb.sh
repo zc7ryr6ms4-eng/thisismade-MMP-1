@@ -32,7 +32,7 @@ Installed-Size: $SIZE
 Maintainer: thisismade <noreply@github.com>
 Homepage: https://github.com/zc7ryr6ms4-eng/thisismade-MMP-1
 Depends: python3 (>= 3.10), python3-gi, python3-gi-cairo, python3-cairo, python3-mutagen, gir1.2-gtk-4.0, gir1.2-adw-1, gir1.2-gdkpixbuf-2.0, gir1.2-gstreamer-1.0, gir1.2-gst-plugins-base-1.0, gstreamer1.0-plugins-base, gstreamer1.0-plugins-good, gstreamer1.0-plugins-bad, gstreamer1.0-plugins-ugly, gstreamer1.0-libav
-Recommends: gstreamer1.0-pipewire | gstreamer1.0-pulseaudio, eject, xdg-user-dirs
+Recommends: gstreamer1.0-pipewire | gstreamer1.0-pulseaudio, gstreamer1.0-packagekit, eject, xdg-user-dirs
 Suggests: gstreamer1.0-fdkaac
 Description: Musik-Mediathek-Player mit CDP-2-Display und CD-Import
  Alle Musik an einem Platz: Mediathek mit Alben, Künstlern, Titeln, Genres und

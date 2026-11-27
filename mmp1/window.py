@@ -1365,6 +1365,7 @@ class MainWindow(Adw.ApplicationWindow):
             self.app.stop()
         fmt = self.fmt_ids[self.cd_fmt.get_selected()] if self.fmt_ids else ripper.DEFAULT_FORMAT
         base = self.import_dir()
+        meta["track_count"] = len(self.app.cd_info["tracks"])     # Titelzahl der CD, nicht der Auswahl
         self.ripper = ripper.Ripper(self.app.cd_info["device"], meta, sel, fmt, base,
                                     cover=self.app.cd_info.get("cover"),
                                     paranoia=self.app.settings["import_paranoia"])
@@ -1408,7 +1409,8 @@ class MainWindow(Adw.ApplicationWindow):
             if self.app.settings["import_eject"]:
                 ripper.eject(r.device)
         base = r.base_dir
-        if not any(base == p or base.startswith(os.path.join(p, "")) for p in self.app.locations()):
+        if not any(base == p or base.startswith(os.path.join(p, "")) for p in self.app.locations()) \
+                and os.path.abspath(base) != os.path.expanduser("~"):
             if len(self.app.locations()) < 40:
                 self.app.settings["locations"].append(base)
                 self.app._save_settings()
@@ -1608,8 +1610,9 @@ class MainWindow(Adw.ApplicationWindow):
         self.deck_info.set_label("%s\n%s\n%s" % (
             self.app._res_from_track(t) if t else "—",
             "BIT-PERFECT: Samples werden unverändert ausgegeben" if bp
-            else "TEMPO %d %% · %s" % (self.app.tempo, "TIME STRETCH" if s["keylock"] else "VARISPEED"),
-            "Lautstärke über PipeWire (kein Software-Volume)"))
+            else ("TEMPO %d %% · %s" % (self.app.tempo, "TIME STRETCH" if s["keylock"] else "VARISPEED")
+                  if self.app.tempo != 100 else "Lautstärke unter 100 % – PipeWire regelt digital"),
+            "Bit-perfect bei Tempo 100 % und Lautstärke 100 %\n(leiser stellen am Verstärker/Gerät)"))
         self.lcd_area.queue_draw()
 
     def toast(self, text):
@@ -1623,7 +1626,7 @@ class MainWindow(Adw.ApplicationWindow):
         lcd.draw_display(cr, w, h, self.app.display_state())
 
     def _toggle_remain(self):
-        self.app.settings["remain"] = not self.app.settings["remain"]
+        self.app.setting("remain", not self.app.settings["remain"])
         self.lcd_area.queue_draw()
 
     def _tick(self, widget, clock):
@@ -1658,7 +1661,18 @@ class MainWindow(Adw.ApplicationWindow):
         self.dur_label.set_label("-" + fmt_time(max(0, dur - pos)) if dur else "0:00")
 
     def _on_seek(self, _s, _scroll, value):
-        self.app.seek_to(int(value * 1e9))
+        # Beim Ziehen nicht bei jeder Mausbewegung springen: kurz warten, dann einmal spulen.
+        self._seek_drag = True
+        self._seek_target = value
+        if getattr(self, "_seek_timer", 0):
+            GLib.source_remove(self._seek_timer)
+        self._seek_timer = GLib.timeout_add(180, self._do_seek)
+        return False
+
+    def _do_seek(self):
+        self._seek_timer = 0
+        self._seek_drag = False
+        self.app.seek_to(int(self._seek_target * 1e9))
         return False
 
     # ================================================================ Tastatur, Drop
@@ -1946,7 +1960,8 @@ class MainWindow(Adw.ApplicationWindow):
             g3.add(r)
         page2.add(g3)
         g4 = Adw.PreferencesGroup(title="Hinweis",
-                                  description="Beim Import wird nichts umgerechnet: CD-Audio bleibt 44,1 kHz / 16 bit. "
+                                  description="Beim Import wird nichts umgerechnet: CD-Audio bleibt 44,1 kHz / 16 bit "
+                                              "(Ausnahme Opus: das Format kennt nur 48 kHz). "
                                               "Die Titel landen in <Ziel>/<Interpret>/<Album>/.")
         page2.add(g4)
         win.add(page2)
@@ -1954,7 +1969,8 @@ class MainWindow(Adw.ApplicationWindow):
         page3 = Adw.PreferencesPage(title="Wiedergabe", icon_name="audio-speakers-symbolic")
         g5 = Adw.PreferencesGroup(title="Bit-perfect",
                                   description="MMP-1 verändert die Auflösung nicht: kein Resampling, keine "
-                                              "Software-Lautstärke, keine Umrechnung – solange das Tempo 100 % ist. "
+                                              "Software-Lautstärke, keine Umrechnung – bei Tempo 100 % und "
+                                              "Lautstärke 100 % (dann leuchtet BIT-PERFECT im Display). "
                                               "Damit PipeWire die Abtastrate des Titels übernimmt, kann in "
                                               "~/.config/pipewire/pipewire.conf.d/ default.clock.allowed-rates "
                                               "gesetzt werden (z. B. [ 44100 48000 88200 96000 176400 192000 ]).")

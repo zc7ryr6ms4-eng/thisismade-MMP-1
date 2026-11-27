@@ -53,7 +53,7 @@ jobs:
       - name: .deb installieren (zieht alle Abhängigkeiten)
         run: |
           apt-get install -y ./dist/mmp-1_*_all.deb
-          apt-get install -y xvfb xauth dbus-x11 fonts-inter adwaita-icon-theme desktop-file-utils appstream
+          apt-get install -y xvfb xauth dbus dbus-x11 fonts-inter adwaita-icon-theme desktop-file-utils appstream
       - name: Metadaten prüfen
         run: |
           desktop-file-validate data/io.github.thisismade.mmp1.desktop

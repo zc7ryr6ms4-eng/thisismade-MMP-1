@@ -232,12 +232,13 @@ def read_tags_discoverer(path):
 
 def read_tags(path):
     info = read_tags_mutagen(path)
-    if info is None or (not info.get("duration") and not info.get("title")):
+    # z. B. WAV mit RIFF-INFO-Tags: mutagen liest nur ID3 → GStreamer fragen
+    if info is None or not info.get("title") or not info.get("album") or not info.get("duration"):
         alt = read_tags_discoverer(path)
         if alt is not None:
-            if info:
-                for k, v in info.items():
-                    alt.setdefault(k, v)
+            for k, v in (info or {}).items():
+                if v and not alt.get(k):
+                    alt[k] = v
             info = alt
     return info
 
@@ -285,12 +286,12 @@ class Library:
         return t
 
     def all_tracks(self):
-        return list(self.tracks.values())
+        return list(self.tracks.values())      # Schnappschuss: der Scan-Thread fügt parallel ein
 
     def albums(self):
         """Alben mit Titeln, sortiert nach Interpret und Name."""
         groups = {}
-        for t in self.tracks.values():
+        for t in list(self.tracks.values()):
             key = (t["albumartist"].casefold(), t["album"].casefold())
             g = groups.get(key)
             if g is None:
@@ -309,13 +310,13 @@ class Library:
 
     def artists(self):
         names = {}
-        for t in self.tracks.values():
+        for t in list(self.tracks.values()):
             names.setdefault(t["albumartist"].casefold(), t["albumartist"])
         return sorted(names.values(), key=sortkey)
 
     def genres(self):
         names = {}
-        for t in self.tracks.values():
+        for t in list(self.tracks.values()):
             if t["genre"]:
                 names.setdefault(t["genre"].casefold(), t["genre"])
         return sorted(names.values(), key=sortkey)
@@ -455,7 +456,7 @@ class Library:
 
     def tracks_in(self, folder):
         root = os.path.join(os.path.abspath(folder), "")
-        return [t for t in self.tracks.values() if t["path"].startswith(root)]
+        return [t for t in list(self.tracks.values()) if t["path"].startswith(root)]
 
     # ---------------------------------------------------------------- Scannen
     def scan(self, folders, progress=None, done=None, prune=True):
@@ -472,12 +473,24 @@ class Library:
             new = 0
             count = 0
             last = 0.0
+            visited = set()
+            folder_cover = {}
             for folder in folders:
                 if not folder or not os.path.isdir(folder):
                     continue
                 for root, dirs, files in os.walk(folder, followlinks=True):
                     if self.cancel:
                         break
+                    try:
+                        st_dir = os.stat(root)
+                        ident = (st_dir.st_dev, st_dir.st_ino)
+                    except OSError:
+                        dirs[:] = []
+                        continue
+                    if ident in visited:          # Symlink-Schleife oder doppelt eingetragener Ort
+                        dirs[:] = []
+                        continue
+                    visited.add(ident)
                     dirs[:] = sorted(d for d in dirs if not d.startswith("."))
                     for name in sorted(files):
                         if self.cancel:
@@ -493,6 +506,14 @@ class Library:
                             continue
                         old = self.tracks.get(p)
                         if old and abs((old.get("mtime") or 0) - st.st_mtime) < 1 and old.get("size") == st.st_size:
+                            if not old.get("cover"):     # später abgelegtes cover.jpg übernehmen
+                                if root not in folder_cover:
+                                    folder_cover[root] = self._store_cover(None, root)
+                                name = folder_cover[root]
+                                if name:
+                                    old["cover"] = name
+                                    with self._lock:
+                                        self.db.execute("UPDATE tracks SET cover=? WHERE path=?", (name, p))
                             continue
                         if self.add_file(p, st, commit=False):
                             new += 1
@@ -507,9 +528,10 @@ class Library:
             removed = []
             if prune and not self.cancel:
                 roots = [os.path.join(os.path.abspath(f), "") for f in folders if f and os.path.isdir(f)]
+                # Nur innerhalb der gerade gelesenen Orte aufräumen – Titel auf nicht
+                # eingehängten Laufwerken (NAS, USB) behalten Zähler und Lieblings-Status.
                 for p in list(self.tracks):
-                    inside = any(p.startswith(r) for r in roots)
-                    if (inside and p not in seen) or (not os.path.exists(p)):
+                    if any(p.startswith(r) for r in roots) and p not in seen:
                         removed.append(p)
                 if removed:
                     self.remove(removed)
