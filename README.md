@@ -81,7 +81,7 @@ Ein Tag `v*` veröffentlicht ein Release mit .deb und Snap.
 
 * `mmp1/` – Programm (Python, GTK4, libadwaita, GStreamer)
   * `window.py` Oberfläche · `app.py` Steuerung · `engine.py` Wiedergabe (aus dem CDP-2) · `lcd.py` Display & Disc
-  * `library.py` Mediathek · `ripper.py` CD-Import · `musicbrainz.py`, `coverart.py` Internet-Daten
+  * `library.py` Mediathek · `ripper.py` CD-Import · `tagwrite.py` Tags/Cover · `musicbrainz.py`, `coverart.py` Internet-Daten
 * `build-deb.sh`, `install.sh`, `snap/snapcraft.yaml` – Pakete
 * `tests/` – Tests
 

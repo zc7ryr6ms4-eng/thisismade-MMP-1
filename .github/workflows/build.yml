@@ -100,7 +100,10 @@ jobs:
         run: |
           sudo snap install --dangerous ${{ steps.build.outputs.snap }}
           snap run mmp-1 --version | tee snap.log
-          snap run mmp-1 --check 2>&1 | tee -a snap.log
+          snap run mmp-1 --check 2>&1 | tee -a snap.log || true
+          echo "--- ldd libgstlibav im Snap" | tee -a snap.log
+          snap run --shell mmp-1 -c 'env | grep -E "^(GST|LD_LIBRARY|GI_|PYTHON)" ; ls $SNAP/usr/lib/x86_64-linux-gnu/gstreamer-1.0 | head -50; ldd $SNAP/usr/lib/x86_64-linux-gnu/gstreamer-1.0/libgstlibav.so | grep -E "not found|avcodec|avformat|avutil"' 2>&1 | tee -a snap.log || true
+          snap run mmp-1 --check > /dev/null
       - name: Selbsttest im Snap
         continue-on-error: true
         run: |
@@ -108,7 +111,7 @@ jobs:
           mkdir -p "$HOME/testmusik" "$HOME/snapshots"
           N=$(python3 tests/make_testlib.py "$HOME/testmusik" 2>> snap.log)
           MMP1_SELFTEST="$HOME/testmusik" MMP1_SELFTEST_COUNT=$N MMP1_SCREENSHOTS="$HOME/snapshots" \
-            timeout 200 dbus-run-session -- xvfb-run -a -s "-screen 0 1400x900x24" snap run mmp-1 2>&1 | tee -a snap.log
+            timeout 200 xvfb-run -a -s "-screen 0 1400x900x24" snap run mmp-1 2>&1 | tee -a snap.log
           cp "$HOME"/snapshots/*.png . 2>/dev/null || true
           grep -q "SELFTEST OK" snap.log
       - uses: actions/upload-artifact@v4

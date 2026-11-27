@@ -19,6 +19,7 @@ try:
 except (ValueError, ImportError):
     GstTag = None
 
+from .tagwrite import write_tags  # noqa: E402
 from .util import parse_discid_full, rip_target  # noqa: E402
 
 Gst.init(None)
@@ -43,8 +44,7 @@ FORMATS = {
              ("audioresample", "opusenc", "oggmux")),
     "ogg": ("Ogg Vorbis (Qualität 7)", "ogg",
             "vorbisenc name=tagger quality=0.7 ! oggmux", ("vorbisenc", "oggmux")),
-    "wavpack": ("WavPack (verlustfrei)", "wv",
-                "wavpackenc ! apev2mux name=tagger", ("wavpackenc", "apev2mux")),
+    "wavpack": ("WavPack (verlustfrei)", "wv", "wavpackenc", ("wavpackenc",)),
     "wav": ("WAV (unkomprimiert)", "wav", "wavenc name=tagger", ("wavenc",)),
     "aiff": ("AIFF (unkomprimiert)", "aiff", "aiffmux name=tagger", ("aiffmux",)),
 }
@@ -225,6 +225,7 @@ class Ripper(GObject.Object):
         self._tmp = None
         self._dest = None
         self.files = []
+        self.tag_errors = []
 
     def start(self):
         if not self.source:
@@ -327,6 +328,11 @@ class Ripper(GObject.Object):
     def _on_msg(self, _bus, msg):
         if msg.type == Gst.MessageType.EOS:
             self.pipe.set_state(Gst.State.NULL)
+            t = self.tracks[self.i]
+            err = write_tags(self._tmp, self.meta, t, self.cover, ext=FORMATS[self.fmt][1])
+            if err:
+                self.tag_errors.append(err)
+                print("MMP-1:", err)
             try:
                 os.replace(self._tmp, self._dest)
                 self.ok += 1

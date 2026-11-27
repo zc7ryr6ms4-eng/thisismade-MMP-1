@@ -892,7 +892,7 @@ class MMPApp(Adw.Application):
                   {"number": 2, "title": "Zweiter Titel", "length_s": 2}]
         fmts = [f for f, _n in rp.available_formats()]
         self.res["rip_formats_available"] = fmts
-        self._st_rip_fmts = [f for f in ("flac", "mp3", "opus", "ogg", "wav") if f in fmts]
+        self._st_rip_fmts = [f for f in ("flac", "alac", "mp3", "opus", "ogg", "wavpack", "wav", "aiff") if f in fmts]
         self._st_rip_out = out
         self._st_rip_meta = meta
         self._st_rip_tracks = tracks
@@ -924,6 +924,7 @@ class MMPApp(Adw.Application):
                 "album": tags[0]["album"] if tags and tags[0] else None,
                 "track2": tags[1]["track"] if len(tags) > 1 and tags[1] else None,
                 "cover": bool(tags and tags[0] and tags[0].get("cover")),
+                "tag_errors": r.tag_errors,
             }
             GLib.idle_add(lambda: (self._selftest_rip_next(), False)[1])
 
@@ -937,7 +938,8 @@ class MMPApp(Adw.Application):
         r["formats_expected"] = int(os.environ.get("MMP1_SELFTEST_COUNT", "0"))
         r["levels"] = self._st_levels
         rip_ok = all(v["ok"] == 2 and v["titles"] == ["Erster Titel", "Zweiter Titel"]
-                     and v["album"] == "Test-CD" for v in r["rip"].values()) and bool(r["rip"])
+                     and v["album"] == "Test-CD" and v["track2"] == 2 and v["cover"]
+                     for v in r["rip"].values()) and bool(r["rip"])
         checks = {
             "scan": r["tracks"] >= max(1, r["formats_expected"]),
             "cover_folder": r["with_cover"] >= 1,
@@ -971,6 +973,12 @@ def check_environment():
     print("CD-Quelle:", cd or "FEHLT")
     print("Import-Formate:", ", ".join(f for f, _n in ripper.available_formats()))
     print("Fehlende Elemente:", ", ".join(missing) or "keine")
+    if missing:
+        print("GST_PLUGIN_SYSTEM_PATH =", os.environ.get("GST_PLUGIN_SYSTEM_PATH", ""))
+        print("GST_PLUGIN_PATH =", os.environ.get("GST_PLUGIN_PATH", ""))
+        for name in ("libav", "flac", "lame"):
+            p = Gst.Registry.get().find_plugin(name)
+            print("Plugin %s: %s" % (name, p.get_filename() if p else "nicht registriert"))
     try:
         import mutagen
         print("mutagen", mutagen.version_string)

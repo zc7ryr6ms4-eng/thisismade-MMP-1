@@ -25,7 +25,7 @@ FILES = [
     (A, "03 Drei.opus", "Drei", "Artist A", "Album A", 3, "rate=48000", "opusenc ! oggmux"),
     (A, "04 Vier.m4a", "Vier", "Artist A", "Album A", 4, "rate=44100", "avenc_aac ! mp4mux"),
     (A, "05 Fuenf.wav", "Fuenf", "Artist A", "Album A", 5, "rate=44100,format=S16LE", "wavenc"),
-    (A, "06 Sechs.wv", "Sechs", "Artist A", "Album A", 6, "rate=44100", "wavpackenc ! apev2mux"),
+    (A, "06 Sechs.wv", "Sechs", "Artist A", "Album A", 6, "rate=44100", "wavpackenc"),
     (A, "07 Sieben.aiff", "Sieben", "Artist A", "Album A", 7, "rate=44100,format=S16BE", "aiffmux"),
     (A, "08 Acht.flac", "Acht", "Artist A", "Album A", 8, "rate=44100,format=S16LE", "flacenc"),
     (A, "09 Neun.m4a", "Neun", "Artist A", "Album A", 9, "rate=44100", "avenc_alac ! mp4mux"),
