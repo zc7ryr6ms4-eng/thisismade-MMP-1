@@ -53,7 +53,7 @@ jobs:
       - name: .deb installieren (zieht alle Abhängigkeiten)
         run: |
           apt-get install -y ./dist/mmp-1_*_all.deb
-          apt-get install -y xvfb xauth dbus-x11 gstreamer1.0-tools fonts-inter adwaita-icon-theme desktop-file-utils appstream
+          apt-get install -y xvfb xauth dbus-x11 fonts-inter adwaita-icon-theme desktop-file-utils appstream
       - name: Metadaten prüfen
         run: |
           desktop-file-validate data/io.github.thisismade.mmp1.desktop
@@ -63,7 +63,8 @@ jobs:
       - name: Test-Mediathek in vielen Formaten erzeugen
         run: |
           mkdir -p "$HOME/testmusik"
-          N=$(bash tests/make_testlib.sh "$HOME/testmusik")
+          N=$(python3 tests/make_testlib.py "$HOME/testmusik" 2> testlib.log)
+          cat testlib.log
           echo "MMP1_SELFTEST_COUNT=$N" >> "$GITHUB_ENV"
           echo "Erzeugt: $N Dateien"
       - name: Selbsttest (Mediathek, Wiedergabe aller Formate, Bit-perfect, Tempo, CD-Import, Screenshots)
@@ -78,6 +79,7 @@ jobs:
           name: results-${{ matrix.ubuntu }}
           path: |
             check.log
+            testlib.log
             selftest.log
             shots/*.png
       - uses: actions/upload-artifact@v4
@@ -102,9 +104,9 @@ jobs:
       - name: Selbsttest im Snap
         continue-on-error: true
         run: |
-          sudo apt-get update && sudo apt-get install -y xvfb dbus-x11 gstreamer1.0-tools gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-plugins-ugly gstreamer1.0-libav
+          sudo apt-get update && sudo apt-get install -y xvfb dbus-x11 python3-gi gir1.2-gstreamer-1.0 gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-plugins-ugly gstreamer1.0-libav
           mkdir -p "$HOME/testmusik" "$HOME/snapshots"
-          N=$(bash tests/make_testlib.sh "$HOME/testmusik")
+          N=$(python3 tests/make_testlib.py "$HOME/testmusik" 2>> snap.log)
           MMP1_SELFTEST="$HOME/testmusik" MMP1_SELFTEST_COUNT=$N MMP1_SCREENSHOTS="$HOME/snapshots" \
             timeout 200 dbus-run-session -- xvfb-run -a -s "-screen 0 1400x900x24" snap run mmp-1 2>&1 | tee -a snap.log
           cp "$HOME"/snapshots/*.png . 2>/dev/null || true

@@ -60,7 +60,7 @@ button.pill:checked { background: #fbfbfa; color: #1f1f21; }
 .lcd-frame { background: #0e0d0d; border-radius: 10px; }
 scale.seek trough { min-height: 4px; background-color: #d9d9d7; border-radius: 2px; }
 scale.seek highlight { background-color: #ff6600; border-radius: 2px; }
-scale.seek slider { min-width: 12px; min-height: 12px; background: #ff6600; border: none; box-shadow: none; }
+scale.seek slider { min-width: 16px; min-height: 16px; margin: -6px; background: #ff6600; border: none; box-shadow: none; }
 .cover { border-radius: 8px; background-color: #e2e2e0; }
 .cover-small { border-radius: 5px; background-color: #e2e2e0; }
 .album-tile { padding: 8px; border-radius: 12px; }
@@ -363,8 +363,8 @@ class MainWindow(Adw.ApplicationWindow):
                               ("media-optical-symbolic", "Alben", "albums"),
                               ("audio-x-generic-symbolic", "Titel", "songs"),
                               ("view-grid-symbolic", "Genres", "genres"),
-                              ("emblem-favorite-symbolic", "Lieblingstitel", "loved"),
-                              ("starred-symbolic", "Meistgespielt", "top")):
+                              ("starred-symbolic", "Lieblingstitel", "loved"),
+                              ("go-top-symbolic", "Meistgespielt", "top")):
             self.side.append(self._side_row(icon, text, (v, None), S))
         self.side.append(self._side_row("media-playback-start-symbolic", "Deck (Wiedergabe)", ("deck", None),
                                         "02 Player"))
@@ -734,7 +734,7 @@ class MainWindow(Adw.ApplicationWindow):
                 col.append(label(t["artist"], "dim"))
             b.append(col)
             if t.get("loved"):
-                b.append(Gtk.Image.new_from_icon_name("emblem-favorite-symbolic"))
+                b.append(Gtk.Image.new_from_icon_name("starred-symbolic"))
             b.append(label(fmt_time(t.get("duration") or 0, ns=False), "dim mono"))
             row.set_child(b)
             self.al_list.append(row)
@@ -822,7 +822,7 @@ class MainWindow(Adw.ApplicationWindow):
         ab = Gtk.ActionBar()
         self.song_info = label("", "dim")
         ab.pack_start(self.song_info)
-        self.love_btn = Gtk.Button(icon_name="emblem-favorite-symbolic", tooltip_text="Lieblingstitel an/aus")
+        self.love_btn = Gtk.Button(icon_name="starred-symbolic", tooltip_text="Lieblingstitel an/aus")
         self.love_btn.connect("clicked", lambda *_: self._love_selected())
         self.pl_btn = Gtk.MenuButton(icon_name="list-add-symbolic", tooltip_text="Zu Playlist hinzufügen")
         self.pl_remove_btn = Gtk.Button(icon_name="list-remove-symbolic", tooltip_text="Aus Playlist entfernen")

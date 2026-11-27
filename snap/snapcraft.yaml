@@ -38,10 +38,10 @@ apps:
     slots:
       - mpris
     environment:
-      PYTHONPATH: $SNAP/usr/share/mmp-1:$SNAP/usr/lib/python3/dist-packages
-      GST_PLUGIN_SYSTEM_PATH: $SNAP/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/gstreamer-1.0
-      GST_PLUGIN_SCANNER: $SNAP/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/gstreamer1.0/gstreamer-1.0/gst-plugin-scanner
-      GI_TYPELIB_PATH: $SNAP/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/girepository-1.0:$SNAP/gnome-platform/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/girepository-1.0:$SNAP/gnome-platform/usr/lib/girepository-1.0
+      # Eigene Module + mutagen zuerst, PyGObject aus der GNOME-Laufzeit
+      PYTHONPATH: $SNAP/usr/share/mmp-1:$SNAP/usr/lib/python3/dist-packages:$SNAP/gnome-platform/usr/lib/python3/dist-packages
+      # Codecs aus dem Snap (bad/ugly/libav) und aus der GNOME-Laufzeit (base/good)
+      GST_PLUGIN_SYSTEM_PATH: $SNAP/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/gstreamer-1.0:$SNAP/gnome-platform/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/gstreamer-1.0
 
 parts:
   mmp-1:
@@ -75,3 +75,19 @@ parts:
     prime:
       - -usr/share/doc
       - -usr/share/man
+
+  # Alles entfernen, was core24 oder die GNOME-Laufzeit schon mitbringen – sonst
+  # kollidieren Bibliotheksversionen (z. B. harfbuzz, GTK, PyGObject).
+  cleanup:
+    after: [mmp-1]
+    plugin: nil
+    build-snaps: [core24, gnome-46-2404]
+    override-prime: |
+      set -eux
+      for snap in core24 gnome-46-2404; do
+        cd "/snap/$snap/current"
+        find . -type f,l -exec rm -f "$CRAFT_PRIME/{}" \;
+      done
+      for cruft in bug lintian man; do
+        rm -rf "$CRAFT_PRIME/usr/share/$cruft"
+      done

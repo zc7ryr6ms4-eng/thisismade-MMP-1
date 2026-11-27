@@ -781,6 +781,11 @@ class MMPApp(Adw.Application):
 
     def _selftest_play(self):
         self._shot("01-alben")
+        if not self.library.tracks:
+            print("SELFTEST FAILED keine Titel gefunden", json.dumps(self.res, default=str))
+            self.exit_code = 1
+            self.quit()
+            return False
         hires = [t for t in self.library.all_tracks() if (t.get("samplerate") or 0) >= 96000]
         tracks = sorted(self.library.all_tracks(), key=lambda t: t["path"])
         self._st_tracks = tracks
