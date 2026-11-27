@@ -10,7 +10,7 @@ description: |
   Album-Artwork mit automatischer Cover-Suche und Import von Audio-CDs.
 license: BSD-3-Clause
 website: https://github.com/zc7ryr6ms4-eng/thisismade-MMP-1
-icon: data/io.github.thisismade.mmp1.svg
+icon: data/icons/io.github.thisismade.mmp1-512.png
 grade: stable
 confinement: strict
 platforms:
@@ -57,6 +57,10 @@ parts:
           data/io.github.thisismade.mmp1.desktop > $CRAFT_PART_INSTALL/usr/share/applications/io.github.thisismade.mmp1.desktop
       install -m644 data/io.github.thisismade.mmp1.metainfo.xml $CRAFT_PART_INSTALL/usr/share/metainfo/
       install -m644 data/io.github.thisismade.mmp1.svg $CRAFT_PART_INSTALL/usr/share/icons/hicolor/scalable/apps/
+      install -Dm644 data/io.github.thisismade.mmp1-symbolic.svg $CRAFT_PART_INSTALL/usr/share/icons/hicolor/symbolic/apps/io.github.thisismade.mmp1-symbolic.svg
+      for s in 16 32 48 64 128 256 512; do
+        install -Dm644 data/icons/io.github.thisismade.mmp1-$s.png $CRAFT_PART_INSTALL/usr/share/icons/hicolor/${s}x${s}/apps/io.github.thisismade.mmp1.png
+      done
     stage-packages:
       - python3-gi
       - python3-gi-cairo
@@ -91,7 +95,10 @@ parts:
         echo "Bereinige gegen $dir"
         cd "$dir"
         # BLAS/LAPACK (für FFmpeg/libav) liegen nur im SDK, nicht in der Laufzeit → behalten
-        find . -type f,l | grep -v -E 'blas|lapack' | while read -r f; do rm -f "$CRAFT_PRIME/$f"; done
+        find . -type f,l | grep -v -E 'blas|lapack' | while read -r f; do
+          [ -d "$CRAFT_PRIME/$f" ] && [ ! -L "$CRAFT_PRIME/$f" ] && continue
+          rm -f "$CRAFT_PRIME/$f" 2>/dev/null || true
+        done
       done
       # Debian-„alternatives“-Links gibt es im Snap nicht → direkt verlinken
       cd "$CRAFT_PRIME/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR"

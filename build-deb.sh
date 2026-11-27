@@ -19,6 +19,10 @@ install -m755 data/mmp-1 "$ROOT/usr/bin/$PKG"
 install -m644 data/$APP_ID.desktop "$ROOT/usr/share/applications/"
 install -m644 data/$APP_ID.metainfo.xml "$ROOT/usr/share/metainfo/"
 install -m644 data/$APP_ID.svg "$ROOT/usr/share/icons/hicolor/scalable/apps/"
+install -Dm644 data/$APP_ID-symbolic.svg "$ROOT/usr/share/icons/hicolor/symbolic/apps/$APP_ID-symbolic.svg"
+for s in 16 32 48 64 128 256 512; do
+  install -Dm644 "data/icons/$APP_ID-$s.png" "$ROOT/usr/share/icons/hicolor/${s}x${s}/apps/$APP_ID.png"
+done
 install -m644 LICENSE "$ROOT/usr/share/doc/$PKG/copyright"
 
 SIZE=$(du -sk "$ROOT/usr" | cut -f1)

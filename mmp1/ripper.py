@@ -56,7 +56,14 @@ def has(name):
 
 
 def available_formats():
-    return [(fid, f[0]) for fid, f in FORMATS.items() if all(has(e) for e in f[3])]
+    out = []
+    for fid, f in FORMATS.items():
+        if not all(has(e) for e in f[3]):
+            continue
+        if fid == "wavpack" and Gst.version()[:2] < (1, 26):
+            continue          # wavpackenc in GStreamer 1.24 erzeugt nicht abspielbare Dateien
+        out.append((fid, f[0]))
+    return out
 
 
 def cd_source_name():

@@ -66,6 +66,10 @@ for folder, name, title, artist, album, nr, caps, enc in FILES:
             "tags", 'title="%s",artist="%s",album="%s",track-number=(uint)%d' % (title, artist, album, nr))
 
     err = run(desc, setup)
+    if err is None:
+        # nur Dateien behalten, die GStreamer selbst wieder lesen kann (wavpackenc 1.24 z. B. nicht)
+        err = run("filesrc name=out ! decodebin ! audioconvert ! fakesink",
+                  lambda p, path=path: p.get_by_name("out").set_property("location", path))
     if err is None and os.path.getsize(path) > 0:
         n += 1
         print("ok  ", path, file=sys.stderr)

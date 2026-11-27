@@ -1,32 +1,69 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
   <defs>
     <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e6e6e4"/>
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#ececea"/>
     </linearGradient>
+    <linearGradient id="side" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c9c9c7"/>
+      <stop offset="1" stop-color="#a9a9a7"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1c1212"/>
+      <stop offset="1" stop-color="#0b0808"/>
+    </linearGradient>
+    <radialGradient id="disc" cx="0.42" cy="0.38" r="0.7">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#e9e9e6"/>
+    </radialGradient>
+    <pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="0.55" fill="#c8c8ca"/>
+    </pattern>
   </defs>
-  <rect x="16" y="26" width="224" height="212" rx="40" fill="#000" opacity="0.28"/>
-  <rect x="16" y="18" width="224" height="212" rx="40" fill="url(#body)"/>
-  <!-- Mediathek: Cover-Raster -->
-  <rect x="34" y="94" width="52" height="52" rx="7" fill="#ff6600"/>
-  <rect x="34" y="154" width="52" height="52" rx="7" fill="#2a2a2d"/>
-  <rect x="94" y="154" width="52" height="52" rx="7" fill="#cfcfcf"/>
-  <!-- CDP-2-Display -->
-  <rect x="34" y="34" width="188" height="48" rx="9" fill="#120a0a"/>
+
+  <!-- Gerät (GNOME-HIG: Körper mit Unterkante) -->
+  <rect x="8" y="16" width="112" height="104" rx="14" fill="url(#side)"/>
+  <rect x="8" y="12" width="112" height="102" rx="14" fill="url(#body)"/>
+  <rect x="8" y="12" width="112" height="102" rx="14" fill="url(#dots)" opacity="0.8"/>
+  <rect x="8.5" y="12.5" width="111" height="101" rx="13.5" fill="none" stroke="#000" stroke-opacity="0.08"/>
+
+  <!-- rotes CDP-2-Display -->
+  <rect x="16" y="19" width="96" height="27" rx="5" fill="url(#glass)"/>
   <g fill="#ff2a18">
-    <rect x="46" y="44" width="12" height="20" rx="2"/><rect x="62" y="44" width="12" height="20" rx="2"/>
-    <rect x="84" y="44" width="12" height="20" rx="2"/><rect x="100" y="44" width="12" height="20" rx="2"/>
-    <rect x="118" y="49" width="3" height="3"/><rect x="118" y="57" width="3" height="3"/>
-    <rect x="126" y="44" width="12" height="20" rx="2"/><rect x="142" y="44" width="12" height="20" rx="2"/>
+    <!-- „0 4" -->
+    <path d="M22 24h7l-1 1h-5z M21.5 25l1 1v5l-1 1z M29.5 25l-1 1v5l1 1z M21.5 33l1 1v5l-1 1z M29.5 33l-1 1v5l1 1z M22 41h7l-1-1h-5z"/>
+    <path d="M33.5 25l1 1v5l-1 1z M41.5 25l-1 1v5l1 1z M34 32.5h7l-0.8 0.8h-5.4z M41.5 33l-1 1v5l1 1z"/>
+    <!-- Doppelpunkt -->
+    <rect x="45" y="28" width="1.8" height="1.8"/><rect x="45" y="35" width="1.8" height="1.8"/>
+    <!-- „3 7" -->
+    <path d="M50 24h7l-1 1h-5z M57.5 25l-1 1v5l1 1z M51 32.5h6l-0.8 0.8h-4.4z M57.5 33l-1 1v5l1 1z M50 41h7l-1-1h-5z"/>
+    <path d="M61 24h7l-1 1h-5z M68.5 25l-1 1v5l1 1z M68.5 33l-1 1v5l1 1z"/>
   </g>
-  <g fill="#ff2a18"><rect x="46" y="70" width="70" height="4" rx="1"/></g>
-  <rect x="166" y="46" width="44" height="5" rx="1.5" fill="#ff2a18"/>
-  <rect x="166" y="55" width="34" height="5" rx="1.5" fill="#ff2a18"/>
-  <rect x="200" y="55" width="8" height="5" rx="1.5" fill="#ff9a24"/>
-  <!-- Disc -->
-  <circle cx="170" cy="150" r="58" fill="#d9d9d7"/>
-  <circle cx="170" cy="150" r="52" fill="#fbfbfa" stroke="#bdbdbf" stroke-width="1.5"/>
-  <circle cx="170" cy="150" r="32" fill="#efefed" stroke="#bdbdbf" stroke-width="1.2"/>
-  <circle cx="170" cy="150" r="10" fill="#d0d0d0"/>
-  <circle cx="170" cy="150" r="4.5" fill="#ff6600"/>
-  <rect x="206" y="146" width="12" height="7" fill="#ff6600"/>
+  <!-- Pegel L/R -->
+  <g fill="#ff2a18">
+    <rect x="75" y="27" width="3" height="4" rx="0.6"/><rect x="79" y="27" width="3" height="4" rx="0.6"/>
+    <rect x="83" y="27" width="3" height="4" rx="0.6"/><rect x="87" y="27" width="3" height="4" rx="0.6"/>
+    <rect x="91" y="27" width="3" height="4" rx="0.6"/><rect x="95" y="27" width="3" height="4" rx="0.6"/>
+    <rect x="75" y="34" width="3" height="4" rx="0.6"/><rect x="79" y="34" width="3" height="4" rx="0.6"/>
+    <rect x="83" y="34" width="3" height="4" rx="0.6"/><rect x="87" y="34" width="3" height="4" rx="0.6"/>
+  </g>
+  <rect x="99" y="27" width="3" height="4" rx="0.6" fill="#ff9a24"/>
+  <g fill="#3a0a07"><rect x="103" y="27" width="3" height="4" rx="0.6"/><rect x="91" y="34" width="3" height="4" rx="0.6"/>
+    <rect x="95" y="34" width="3" height="4" rx="0.6"/><rect x="99" y="34" width="3" height="4" rx="0.6"/><rect x="103" y="34" width="3" height="4" rx="0.6"/></g>
+
+  <!-- Mediathek: Album-Raster -->
+  <rect x="16" y="53" width="24" height="24" rx="4" fill="#ff6600"/>
+  <rect x="44" y="53" width="24" height="24" rx="4" fill="#2b2b2e"/>
+  <rect x="16" y="81" width="24" height="24" rx="4" fill="#cfcfcc"/>
+  <rect x="44" y="81" width="24" height="24" rx="4" fill="#9a9a97"/>
+  <!-- kleine Note auf dem orangen Cover -->
+  <path d="M30.5 58v9.2a3 3 0 1 1-1.6-2.6V60l-4 1v7.8a3 3 0 1 1-1.6-2.6V59.8z" fill="#fff" opacity="0.92"/>
+
+  <!-- CDP-2-Disc -->
+  <circle cx="92" cy="80" r="24" fill="#dcdcda"/>
+  <circle cx="92" cy="80" r="21.5" fill="url(#disc)" stroke="#bdbdbf" stroke-width="0.8"/>
+  <circle cx="92" cy="80" r="13" fill="none" stroke="#c4c4c6" stroke-width="0.8"/>
+  <circle cx="92" cy="80" r="5" fill="#d4d4d2"/>
+  <circle cx="92" cy="80" r="2.2" fill="#ff6600"/>
+  <rect x="106" y="78.3" width="6" height="3.4" fill="#ff6600"/>
 </svg>

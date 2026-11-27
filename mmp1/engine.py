@@ -48,9 +48,7 @@ class Engine(GObject.Object):
 
     def __init__(self):
         super().__init__()
-        # GStreamer 1.24 (Ubuntu 24.04): playbin2 stürzt bei manchen Streams (z. B. WavPack) in
-        # pad_removed_cb ab – dort den neueren playbin3 nehmen. Ab 1.26 bleibt es bei playbin.
-        name = os.environ.get("MMP1_PLAYBIN") or ("playbin3" if Gst.version()[:2] < (1, 26) else "playbin")
+        name = os.environ.get("MMP1_PLAYBIN") or "playbin"
         self.pb = Gst.ElementFactory.make(name, "mmp1") or Gst.ElementFactory.make("playbin", "mmp1")
         self.playbin_name = self.pb.get_factory().get_name() if self.pb else ""
         if self.pb is None:
