@@ -3,6 +3,7 @@
 Varispeed  = Tempo UND Tonhöhe ändern sich gemeinsam (wie bei einem echten CD-Player).
 Time Stretch = nur das Tempo ändert sich, die Tonhöhe bleibt (scaletempo).
 """
+import os
 import re
 import threading
 
@@ -47,7 +48,11 @@ class Engine(GObject.Object):
 
     def __init__(self):
         super().__init__()
-        self.pb = Gst.ElementFactory.make("playbin", "mmp1")
+        # GStreamer 1.24 (Ubuntu 24.04): playbin2 stürzt bei manchen Streams (z. B. WavPack) in
+        # pad_removed_cb ab – dort den neueren playbin3 nehmen. Ab 1.26 bleibt es bei playbin.
+        name = os.environ.get("MMP1_PLAYBIN") or ("playbin3" if Gst.version()[:2] < (1, 26) else "playbin")
+        self.pb = Gst.ElementFactory.make(name, "mmp1") or Gst.ElementFactory.make("playbin", "mmp1")
+        self.playbin_name = self.pb.get_factory().get_name() if self.pb else ""
         if self.pb is None:
             raise RuntimeError("GStreamer 'playbin' fehlt (Paket gstreamer1.0-plugins-base).")
         # Bit-perfect: keine Software-Lautstärke (die Lautstärke regelt PipeWire/Pulse
@@ -100,6 +105,7 @@ class Engine(GObject.Object):
         else:
             desc = "identity"
         bin_ = Gst.parse_bin_from_description(desc, True)
+        self._filter_bin = bin_
         self._pitch = bin_.get_by_name("pitch")
         self.pb.set_property("audio-filter", bin_)
         self._apply_pitch()
@@ -257,8 +263,12 @@ class Engine(GObject.Object):
         """z. B. '44.1 kHz · 16 bit · FLAC' bzw. '44.1 kHz · 320 kbps · MP3'."""
         rate = bits = None
         try:
-            pad = self.pb.emit("get-audio-pad", 0)
+            # Caps am Eingang der Filterkette = was der Decoder liefert (playbin und playbin3)
+            pad = self._filter_bin.get_static_pad("sink") if getattr(self, "_filter_bin", None) else None
             caps = pad.get_current_caps() if pad else None
+            if caps is None and self.playbin_name == "playbin":
+                pad = self.pb.emit("get-audio-pad", 0)
+                caps = pad.get_current_caps() if pad else None
             if caps and caps.get_size():
                 st = caps.get_structure(0)
                 ok, r = st.get_int("rate")

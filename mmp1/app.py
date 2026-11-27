@@ -971,6 +971,7 @@ def check_environment():
         APP_NAME, VERSION, Gtk.get_major_version(), Gtk.get_minor_version(),
         Adw.get_major_version(), Adw.get_minor_version(), Gst.version_string()))
     print("CD-Quelle:", cd or "FEHLT")
+    print("Wiedergabe-Kern:", Engine().playbin_name)
     print("Import-Formate:", ", ".join(f for f, _n in ripper.available_formats()))
     print("Fehlende Elemente:", ", ".join(missing) or "keine")
     if missing:

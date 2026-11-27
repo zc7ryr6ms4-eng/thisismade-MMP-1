@@ -90,8 +90,14 @@ parts:
         [ -d "$dir" ] || continue
         echo "Bereinige gegen $dir"
         cd "$dir"
-        find . -type f,l -exec rm -f "$CRAFT_PRIME/{}" \;
+        # BLAS/LAPACK (für FFmpeg/libav) liegen nur im SDK, nicht in der Laufzeit → behalten
+        find . -type f,l | grep -v -E 'blas|lapack' | while read -r f; do rm -f "$CRAFT_PRIME/$f"; done
       done
+      # Debian-„alternatives“-Links gibt es im Snap nicht → direkt verlinken
+      cd "$CRAFT_PRIME/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR"
+      [ -e blas/libblas.so.3 ] && ln -sf blas/libblas.so.3 libblas.so.3 || true
+      [ -e lapack/liblapack.so.3 ] && ln -sf lapack/liblapack.so.3 liblapack.so.3 || true
+      ls -l libblas.so.3 liblapack.so.3 || true
       for cruft in bug lintian man; do
         rm -rf "$CRAFT_PRIME/usr/share/$cruft"
       done
