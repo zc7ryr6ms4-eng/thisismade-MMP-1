@@ -694,6 +694,7 @@ class MainWindow(Adw.ApplicationWindow):
             self.prev_view = (self.view, self.view_arg)
         self.cur_album = al
         self.view, self.view_arg = "album", al["key"]
+        self._select_side(*self.prev_view)
         self._fill_album()
         self.stack.set_visible_child_name("album")
         self.back_btn.set_visible(True)
