@@ -1,6 +1,6 @@
 """MMP-1 – Hauptfenster.
 
-Mediathek im Stil von Apple Music (Seitenleiste, Album-Raster, Albumansicht, Titelliste)
+Mediathek (Seitenleiste, Album-Raster, Albumansicht, Titelliste)
 kombiniert mit der Gerätefront des thisismade CDP-2 (rotes 7-Segment-Display mit Pegel,
 runde/eckige weiße Tasten, orange Play-Taste, nummerierte Sektionen, drehende Disc).
 """
@@ -2027,4 +2027,5 @@ class MainWindow(Adw.ApplicationWindow):
         renderer = self.get_renderer()
         tex = renderer.render_texture(node, None)
         tex.save_to_png(path)
+        print("Screenshot", path, w, h, flush=True)
         return True

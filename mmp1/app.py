@@ -803,6 +803,9 @@ class MMPApp(Adw.Application):
         self.quit()
         return False
 
+    def _shot_after(self, name, ms=500):
+        GLib.timeout_add(ms, lambda: (self._shot(name), False)[1])
+
     def _shot(self, name):
         out = os.environ.get("MMP1_SCREENSHOTS")
         if out and self.win:
@@ -845,7 +848,7 @@ class MMPApp(Adw.Application):
         r["bitperfect"] = self.engine.bitperfect()
         r["display_title"] = self.display_state().title
         self.win.show_view("songs")
-        self._shot("02-titel")
+        self._shot_after("02-titel")
         self.set_varispeed(120)
         GLib.timeout_add(1500, self._selftest_tempo)
         return False
@@ -857,7 +860,7 @@ class MMPApp(Adw.Application):
         r["tempo_dsp"] = not self.engine.bitperfect()
         r["pos2_s"] = self.engine.position() / 1e9
         self.win.show_view("deck")
-        self._shot("03-deck")
+        self._shot_after("03-deck")
         self.set_varispeed(100)
         # alle Formate kurz anspielen
         self._st_fmt_i = 0
@@ -872,6 +875,14 @@ class MMPApp(Adw.Application):
             t = self._st_tracks[self._st_fmt_i - 1]
             ok = self.engine.state == "playing" and self.engine.position() > 0.2e9
             (self._st_fmt_ok if ok else r["errors"]).append(t["ext"] if ok else "spielt nicht: " + t["path"])
+        if self._st_fmt_i == 3:
+            al = next((a for a in self.library.albums() if a["cover"] and len(a["tracks"]) > 1), None)
+            if al:
+                self.win.show_album(al)
+                self._shot_after("04-album")
+        if self._st_fmt_i == 6:
+            self.win.show_view("artists")
+            self._shot_after("05-kuenstler")
         if self._st_fmt_i < len(self._st_tracks):
             self.play_index(self._st_fmt_i, play=True)
             self._st_fmt_i += 1
@@ -898,7 +909,7 @@ class MMPApp(Adw.Application):
         self._st_rip_tracks = tracks
         self.res["rip"] = {}
         self.win.show_view("cd")
-        self._shot("04-cd")
+        self._shot_after("06-cd", 300)
         self._selftest_rip_next()
 
     def _selftest_rip_next(self):

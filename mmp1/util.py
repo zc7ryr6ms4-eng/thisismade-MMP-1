@@ -30,7 +30,7 @@ def natkey(s):
 
 
 def sortkey(s):
-    """Sortierschlüssel wie in Apple Music: ohne „The“/„Die“ usw., ohne Akzente."""
+    """Sortierschlüssel wie in Musik-Apps üblich: ohne „The“/„Die“ usw., ohne Akzente."""
     s = (s or "").strip()
     low = s.casefold()
     for art in ("the ", "die ", "der ", "das ", "a ", "an "):
