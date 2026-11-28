@@ -828,7 +828,7 @@ impl Ui {
 
         // ------------------------------------------------ Signale
         macro_rules! on {
-            ($w:expr, $sig:ident, |$($p:pat),*| $body:expr) => {{
+            ($w:expr, $sig:ident, |$($p:pat_param),*| $body:expr) => {{
                 let a = app.clone();
                 $w.$sig(move |$($p),*| { let a = &a; $body });
             }};

@@ -1054,7 +1054,9 @@ impl App {
     // ================================================================ Audio-CD
     pub fn play_cd(self: &Rc<Self>, start: usize) {
         let Some(cd) = self.cd.borrow().clone() else { return };
-        *self.engine.cd_device.borrow_mut() = Some(cd.info.device.clone());
+        if let Ok(mut g) = self.engine.cd_device.lock() {
+            *g = Some(cd.info.device.clone());
+        }
         let cover_name = cd.cover.as_ref().and_then(|c| crate::library::store_cover(&self.lib.borrow().cover_dir, c));
         let tracks: Vec<Track> = cd
             .info

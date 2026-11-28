@@ -78,7 +78,7 @@ pub struct Engine {
     pitch: RefCell<Option<gst::Element>>,
     filter_bin: RefCell<Option<gst::Element>>,
     dsp: Cell<bool>,
-    pub cd_device: RefCell<Option<String>>,
+    pub cd_device: Arc<Mutex<Option<String>>>,
     handler: RefCell<Option<Rc<dyn Fn(Event)>>>,
     bus_watch: RefCell<Option<gst::bus::BusWatchGuard>>,
 }
@@ -110,7 +110,7 @@ impl Engine {
             pitch: RefCell::new(None),
             filter_bin: RefCell::new(None),
             dsp: Cell::new(false),
-            cd_device: RefCell::new(None),
+            cd_device: Arc::new(Mutex::new(None)),
             handler: RefCell::new(None),
             bus_watch: RefCell::new(None),
         });
@@ -138,10 +138,11 @@ impl Engine {
             None
         });
 
-        let weak_src = Rc::downgrade(&eng);
+        // läuft im Streaming-Thread → nur Thread-sichere Daten
+        let cd_dev = eng.cd_device.clone();
         pb.connect("source-setup", false, move |args| {
-            if let (Some(e), Ok(src)) = (weak_src.upgrade(), args[1].get::<gst::Element>()) {
-                let dev = e.cd_device.borrow().clone();
+            if let Ok(src) = args[1].get::<gst::Element>() {
+                let dev = cd_dev.lock().ok().and_then(|g| g.clone());
                 if let Some(d) = dev {
                     if src.find_property("device").is_some() {
                         src.set_property("device", d.as_str());
