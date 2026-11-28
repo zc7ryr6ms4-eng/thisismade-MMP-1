@@ -828,63 +828,63 @@ impl Ui {
 
         // ------------------------------------------------ Signale
         macro_rules! on {
-            ($w:expr, $sig:ident, |$($p:pat_param),*| $body:expr) => {{
-                let a = app.clone();
-                $w.$sig(move |$($p),*| { let a = &a; $body });
+            ($a:ident; $w:expr, $sig:ident, |$($p:pat_param),*| $body:expr) => {{
+                let $a = app.clone();
+                $w.$sig(move |$($p),*| { let $a = &$a; $body });
             }};
         }
-        on!(prev_b, connect_clicked, |_| a.prev_track(false));
-        on!(next_b, connect_clicked, |_| a.next_track());
-        on!(stop_b, connect_clicked, |_| a.stop());
-        on!(play_btn, connect_clicked, |_| a.play_pause());
-        on!(shuffle_b, connect_clicked, |_| a.set_shuffle(!a.shuffle_on()));
-        on!(repeat_b, connect_clicked, |_| a.cycle_repeat());
-        on!(keylock_b, connect_clicked, |_| a.set_keylock(!a.settings.borrow().keylock));
-        on!(out_b, connect_clicked, |_| a.launch(&["gnome-control-center", "sound"]));
-        on!(back_btn, connect_clicked, |_| {
+        on!(a; prev_b, connect_clicked, |_| a.prev_track(false));
+        on!(a; next_b, connect_clicked, |_| a.next_track());
+        on!(a; stop_b, connect_clicked, |_| a.stop());
+        on!(a; play_btn, connect_clicked, |_| a.play_pause());
+        on!(a; shuffle_b, connect_clicked, |_| a.set_shuffle(!a.shuffle_on()));
+        on!(a; repeat_b, connect_clicked, |_| a.cycle_repeat());
+        on!(a; keylock_b, connect_clicked, |_| a.set_keylock(!a.settings.borrow().keylock));
+        on!(a; out_b, connect_clicked, |_| a.launch(&["gnome-control-center", "sound"]));
+        on!(a; back_btn, connect_clicked, |_| {
             let (v, arg) = a.ui().map(|u| u.prev_view.borrow().clone()).unwrap_or(("albums".into(), None));
             a.show_view(&v, arg.as_deref());
         });
-        on!(side, connect_row_activated, |_, row| a.side_activated(&row.widget_name()));
-        on!(search, connect_search_changed, |e| a.on_search(&e.text()));
-        on!(vol, connect_value_changed, |s| a.set_level(s.value().round() as i32));
-        on!(tempo, connect_value_changed, |s| a.set_varispeed(s.value().round() as i32));
+        on!(a; side, connect_row_activated, |_, row| a.side_activated(&row.widget_name()));
+        on!(a; search, connect_search_changed, |e| a.on_search(&e.text()));
+        on!(a; vol, connect_value_changed, |s| a.set_level(s.value().round() as i32));
+        on!(a; tempo, connect_value_changed, |s| a.set_varispeed(s.value().round() as i32));
         {
             let t = tempo.clone();
             reset.connect_clicked(move |_| t.set_value(100.0));
         }
-        on!(al_play, connect_clicked, |_| a.play_album(false));
-        on!(al_shuf, connect_clicked, |_| a.play_album(true));
-        on!(al_cov, connect_clicked, |_| a.cover_search_dialog());
-        on!(al_folder, connect_clicked, |_| {
+        on!(a; al_play, connect_clicked, |_| a.play_album(false));
+        on!(a; al_shuf, connect_clicked, |_| a.play_album(true));
+        on!(a; al_cov, connect_clicked, |_| a.cover_search_dialog());
+        on!(a; al_folder, connect_clicked, |_| {
             let p = a.ui().and_then(|u| u.cur_album.borrow().as_ref().and_then(|al| al.tracks.first().map(|t| t.path.clone())));
             if let Some(p) = p {
                 a.open_folder(&p);
             }
         });
-        on!(al_list, connect_row_activated, |_, row| a.album_track_activated(row.index()));
-        on!(song_view, connect_activate, |_, pos| a.song_activated(pos));
-        on!(song_sel, connect_selected_notify, |_| a.update_song_actions());
-        on!(love_btn, connect_clicked, |_| a.love_selected());
-        on!(pl_remove, connect_clicked, |_| a.remove_from_playlist());
-        on!(folder_btn, connect_clicked, |_| {
+        on!(a; al_list, connect_row_activated, |_, row| a.album_track_activated(row.index()));
+        on!(a; song_view, connect_activate, |_, pos| a.song_activated(pos));
+        on!(a; song_sel, connect_selected_notify, |_| a.update_song_actions());
+        on!(a; love_btn, connect_clicked, |_| a.love_selected());
+        on!(a; pl_remove, connect_clicked, |_| a.remove_from_playlist());
+        on!(a; folder_btn, connect_clicked, |_| {
             if let Some(t) = a.selected_song() {
                 a.open_folder(&t.path);
             }
         });
-        on!(browse_list, connect_row_selected, |_, row| {
+        on!(a; browse_list, connect_row_selected, |_, row| {
             if let Some(r) = row {
                 a.browse_selected(&r.widget_name());
             }
         });
-        on!(read_b, connect_clicked, |_| a.read_cd());
-        on!(eject_b, connect_clicked, |_| a.eject_cd());
-        on!(cd_play, connect_clicked, |_| {
+        on!(a; read_b, connect_clicked, |_| a.read_cd());
+        on!(a; eject_b, connect_clicked, |_| a.eject_cd());
+        on!(a; cd_play, connect_clicked, |_| {
             a.cd_collect();
             a.play_cd(0);
         });
-        on!(cd_import_btn, connect_clicked, |_| a.start_import());
-        on!(cd_release, connect_selected_notify, |_| a.cd_release_changed());
+        on!(a; cd_import_btn, connect_clicked, |_| a.start_import());
+        on!(a; cd_release, connect_selected_notify, |_| a.cd_release_changed());
         {
             let a = app.clone();
             cd_fmt.connect_selected_notify(move |d| {
@@ -897,14 +897,14 @@ impl Ui {
         }
         // Display: Zeitmodus
         let click = gtk::GestureClick::new();
-        on!(click, connect_released, |_, _, _, _| {
+        on!(a; click, connect_released, |_, _, _, _| {
             let r = !a.settings.borrow().remain;
             a.settings.borrow_mut().remain = r;
             a.save_settings();
         });
         lcd_area.add_controller(click);
         let click = gtk::GestureClick::new();
-        on!(click, connect_released, |_, _, _, _| a.show_view("deck", None));
+        on!(a; click, connect_released, |_, _, _, _| a.show_view("deck", None));
         now_cover.add_controller(click);
         {
             let a = app.clone();
@@ -915,12 +915,12 @@ impl Ui {
             disc_area.set_draw_func(move |_, cr, w, h| a.draw_disc(cr, w, h));
         }
         let click = gtk::GestureClick::new();
-        on!(click, connect_released, |_, _, _, _| a.play_pause());
+        on!(a; click, connect_released, |_, _, _, _| a.play_pause());
         disc_area.add_controller(click);
         let drag = gtk::GestureDrag::new();
-        on!(drag, connect_drag_begin, |_, _, _| a.disc_drag_begin());
-        on!(drag, connect_drag_update, |g, dx, dy| a.disc_drag_update(g, dx, dy));
-        on!(drag, connect_drag_end, |_, dx, dy| a.disc_drag_end(dx, dy));
+        on!(a; drag, connect_drag_begin, |_, _, _| a.disc_drag_begin());
+        on!(a; drag, connect_drag_update, |g, dx, dy| a.disc_drag_update(g, dx, dy));
+        on!(a; drag, connect_drag_end, |_, dx, dy| a.disc_drag_end(dx, dy));
         disc_area.add_controller(drag);
         {
             let a = app.clone();
