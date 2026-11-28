@@ -1346,11 +1346,13 @@ pub fn check_environment() -> i32 {
     ];
     let missing: Vec<&str> = need.iter().copied().filter(|n| gst::ElementFactory::find(n).is_none()).collect();
     let cd = ripper::cd_source_name();
-    println!(
-        "{} {} · GTK {}.{} · libadwaita {}.{} · {}",
-        util::APP_NAME, util::VERSION, gtk::major_version(), gtk::minor_version(),
-        adw::major_version(), adw::minor_version(), gst::version_string()
-    );
+    // GTK/libadwaita lassen sich nur mit Display abfragen (in CI/Snap-Tests gibt es keins)
+    let ui = if gtk::is_initialized() {
+        format!("GTK {}.{} · libadwaita {}.{}", gtk::major_version(), gtk::minor_version(), adw::major_version(), adw::minor_version())
+    } else {
+        format!("GTK {}.{} (ohne Display)", gtk::major_version(), gtk::minor_version())
+    };
+    println!("{} {} · {ui} · {}", util::APP_NAME, util::VERSION, gst::version_string());
     println!("CD-Quelle: {}", cd.unwrap_or("FEHLT"));
     println!("Import-Formate: {}", ripper::available_formats().iter().map(|f| f.0.as_str()).collect::<Vec<_>>().join(", "));
     println!("Fehlende Elemente: {}", if missing.is_empty() { "keine".to_string() } else { missing.join(", ") });

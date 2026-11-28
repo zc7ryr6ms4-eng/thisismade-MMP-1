@@ -74,7 +74,9 @@ jobs:
           apt-get install -y ./debs/*.deb
           apt-get install -y xvfb xauth dbus dbus-x11 fonts-inter adwaita-icon-theme python3-gi gir1.2-gstreamer-1.0
       - name: Umgebung prüfen
-        run: mmp-1r --check | tee check.log
+        run: |
+          set -o pipefail
+          mmp-1r --check | tee check.log
       - name: Test-Mediathek erzeugen
         run: |
           mkdir -p "$HOME/testmusik"
