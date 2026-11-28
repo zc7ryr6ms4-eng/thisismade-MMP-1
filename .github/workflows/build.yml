@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
     tags: ["v*"]
+    paths-ignore: ["rust/**", ".github/workflows/build-rust.yml"]
   pull_request:
   workflow_dispatch:
     inputs:

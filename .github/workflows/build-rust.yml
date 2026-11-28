@@ -1,0 +1,176 @@
+name: Rust (MMP-1r) – Build, Test & Release
+
+on:
+  push:
+    branches: [main]
+    paths: ["rust/**", "tests/**", ".github/workflows/build-rust.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  GSK_RENDERER: cairo
+  CARGO_TERM_COLOR: never
+  DEBIAN_FRONTEND: noninteractive
+
+jobs:
+  build:
+    name: Kompilieren + Unit-Tests + .deb
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: rust
+    steps:
+      - uses: actions/checkout@v4
+      - name: Abhängigkeiten
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-4-dev libadwaita-1-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev \
+            gstreamer1.0-plugins-base gstreamer1.0-plugins-good desktop-file-utils
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+      - name: Kompilieren
+        run: cargo build --release 2>&1 | tee build.log; test ${PIPESTATUS[0]} -eq 0
+      - name: Unit-Tests
+        run: cargo test --release 2>&1 | tee test.log; test ${PIPESTATUS[0]} -eq 0
+      - name: Metadaten prüfen
+        run: desktop-file-validate data/io.github.thisismade.mmp1r.desktop
+      - name: .deb bauen
+        run: REBUILD=0 bash build-deb.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rust-results-build
+          path: |
+            rust/build.log
+            rust/test.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rust-deb
+          path: rust/dist/*.deb
+
+  test:
+    name: Selbsttest (Ubuntu ${{ matrix.ubuntu }})
+    needs: build
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        ubuntu: ["24.04", "26.04", "26.10"]
+    container: ubuntu:${{ matrix.ubuntu }}
+    steps:
+      - name: Grundwerkzeuge
+        run: apt-get update && apt-get install -y python3 git ca-certificates
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: rust-deb
+          path: debs
+      - name: .deb installieren
+        run: |
+          apt-get install -y ./debs/*.deb
+          apt-get install -y xvfb xauth dbus dbus-x11 fonts-inter adwaita-icon-theme python3-gi gir1.2-gstreamer-1.0
+      - name: Umgebung prüfen
+        run: mmp-1r --check | tee check.log
+      - name: Test-Mediathek erzeugen
+        run: |
+          mkdir -p "$HOME/testmusik"
+          N=$(python3 tests/make_testlib.py "$HOME/testmusik" 2> testlib.log)
+          cat testlib.log
+          echo "MMP1_SELFTEST_COUNT=$N" >> "$GITHUB_ENV"
+      - name: Selbsttest
+        run: |
+          mkdir -p shots
+          MMP1_SELFTEST="$HOME/testmusik" MMP1_SCREENSHOTS="$PWD/shots" \
+            timeout 220 dbus-run-session -- xvfb-run -a -s "-screen 0 1400x900x24" mmp-1r 2>&1 | tee selftest.log
+          grep -q "SELFTEST OK" selftest.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rust-results-${{ matrix.ubuntu }}
+          path: |
+            check.log
+            testlib.log
+            selftest.log
+            shots/*.png
+
+  snap:
+    name: Snap bauen + prüfen
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: snapcore/action-build@v1
+        id: build
+        with:
+          path: rust
+      - name: Snap-Build-Log sichern
+        if: always()
+        run: |
+          f=$(ls -t ~/.local/state/snapcraft/log/*.log 2>/dev/null | head -1)
+          [ -n "$f" ] && tail -300 "$f" > snapbuild.log || echo "kein Log" > snapbuild.log
+      - name: Snap installieren und prüfen
+        run: |
+          sudo snap install --dangerous ${{ steps.build.outputs.snap }}
+          snap run mmp-1r --version | tee snap.log
+          snap run mmp-1r --check 2>&1 | tee -a snap.log
+          snap run mmp-1r --check > /dev/null
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rust-results-snap
+          path: |
+            snapbuild.log
+            snap.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rust-snap
+          path: ${{ steps.build.outputs.snap }}
+
+  results:
+    name: Ergebnisse in Branch ci-results-rust ablegen
+    if: always()
+    needs: [build, test, snap]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: rust-results-*
+          path: out
+      - name: Push nach ci-results-rust
+        run: |
+          mkdir -p out && cd out
+          {
+            echo "commit: ${GITHUB_SHA}"
+            echo "build: ${{ needs.build.result }}"
+            echo "test: ${{ needs.test.result }}"
+            echo "snap: ${{ needs.snap.result }}"
+          } > SUMMARY.txt
+          git init -q -b ci-results-rust
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add -A
+          git commit -qm "CI-Ergebnisse (Rust) für ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" ci-results-rust
+
+  release:
+    name: .deb + Snap an das Release hängen
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release-rust]')
+    needs: [test, snap]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        run: echo "tag=v$(sed -n 's/^version = "\(.*\)"/\1/p' rust/Cargo.toml | head -1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.v.outputs.tag }}
+          files: |
+            artifacts/rust-deb/*.deb
+            artifacts/rust-snap/*.snap
