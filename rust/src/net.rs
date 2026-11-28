@@ -1,6 +1,6 @@
 //! Internet: MusicBrainz (CD-Daten), Cover Art Archive und iTunes (Cover). Blockierend – nur in Threads aufrufen.
 
-use crate::util::{APP_NAME, HOMEPAGE, VERSION};
+use crate::util::{APP_UA, HOMEPAGE, VERSION};
 use serde_json::Value;
 use std::io::Read;
 use std::sync::Mutex;
@@ -12,7 +12,7 @@ const CAA: &str = "https://coverartarchive.org";
 static LAST_MB: Mutex<Option<Instant>> = Mutex::new(None);
 
 fn ua() -> String {
-    format!("{APP_NAME}/{VERSION} ( {HOMEPAGE} )")
+    format!("{APP_UA}/{VERSION} ( {HOMEPAGE} )")
 }
 
 fn enc(s: &str) -> String {

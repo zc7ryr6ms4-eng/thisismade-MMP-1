@@ -381,7 +381,7 @@ pub fn draw_disc(cr: &Context, cx: f64, cy: f64, r: f64, angle: f64, cover: Opti
     cr.rectangle(r * 0.86, -4.0, r * 0.1, 8.0);
     rgb(cr, ORANGE);
     let _ = cr.fill();
-    text(cr, "thisismade / mmp-1r", -r * 0.55, r * 0.78, 11.0, TXT, Align::Left, false);
+    text(cr, "thisismade / mmp-1", -r * 0.55, r * 0.78, 11.0, TXT, Align::Left, false);
     cr.restore().ok();
 }
 

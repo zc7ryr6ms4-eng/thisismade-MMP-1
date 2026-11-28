@@ -1,4 +1,4 @@
-//! MMP-1r – Oberfläche: Mediathek (Seitenleiste, Album-Raster, Albumansicht, Titelliste) kombiniert mit der
+//! thisismade MMP-1 (Rust) – Oberfläche: Mediathek (Seitenleiste, Album-Raster, Albumansicht, Titelliste) kombiniert mit der
 //! Gerätefront des thisismade CDP-2 (rotes 7-Segment-Display mit Pegel, Tasten, drehende Disc).
 
 use crate::app::{music_dir, App, CdState, VS_MAX, VS_MIN};
@@ -284,7 +284,7 @@ impl Ui {
         shb.add_css_class("flat");
         let brand = gtk::Box::new(gtk::Orientation::Vertical, 0);
         brand.append(&label("thisismade", "brand", 0.0));
-        brand.append(&label("MMP-1r / MUSIK MEDIATHEK PLAYER", "brand-sub", 0.0));
+        brand.append(&label("MMP-1 / MUSIK MEDIATHEK PLAYER", "brand-sub", 0.0));
         shb.set_title_widget(Some(&brand));
         stv.add_top_bar(&shb);
         let sbox = gtk::Box::new(gtk::Orientation::Vertical, 0);
@@ -350,7 +350,7 @@ impl Ui {
         let s2 = gio::Menu::new();
         s2.append(Some("Einstellungen"), Some("app.preferences"));
         s2.append(Some("Tastenkürzel"), Some("app.shortcuts"));
-        s2.append(Some("Über MMP-1r"), Some("app.about"));
+        s2.append(Some("Über thisismade MMP-1"), Some("app.about"));
         menu.append_section(None, &s2);
         let mb = gtk::MenuButton::builder().icon_name("open-menu-symbolic").menu_model(&menu).tooltip_text("Menü").build();
         hb.pack_end(&mb);
@@ -1833,7 +1833,7 @@ impl App {
         let lines: Vec<String> = match &t {
             Some(t) => vec![t.title.clone(), t.artist.clone(), t.album.clone(),
                             format!("track {:02} / {:02}", self.index() + 1, self.queue.borrow().len())],
-            None => vec!["mmp-1r".into()],
+            None => vec!["mmp-1".into()],
         };
         let ds = u.disc_surface.borrow();
         lcd::draw_disc(cr, w as f64 / 2.0, h as f64 / 2.0, r, u.disc_angle.get(), ds.1.as_ref(), &lines);
@@ -2421,7 +2421,7 @@ impl App {
         let page = adw::PreferencesPage::builder().title("Mediathek").icon_name("folder-music-symbolic").build();
         let grp = adw::PreferencesGroup::builder()
             .title(format!("Orte ({} von {MAX_LOCATIONS})", s.locations.len()))
-            .description("Ordner, die MMP-1r nach Musik durchsucht – auch externe Laufwerke und Netzwerkfreigaben.")
+            .description("Ordner, die thisismade MMP-1 nach Musik durchsucht – auch externe Laufwerke und Netzwerkfreigaben.")
             .build();
         let add = gtk::Button::from_icon_name("list-add-symbolic");
         add.set_valign(gtk::Align::Center);
@@ -2562,7 +2562,7 @@ impl App {
             &adw::PreferencesGroup::builder()
                 .title("Bit-perfect")
                 .description(
-                    "MMP-1r verändert die Auflösung nicht: kein Resampling, keine Software-Lautstärke, keine Umrechnung – bei \
+                    "thisismade MMP-1 verändert die Auflösung nicht: kein Resampling, keine Software-Lautstärke, keine Umrechnung – bei \
                      Tempo 100 % und Lautstärke 100 % (dann leuchtet BIT-PERFECT im Display). Damit PipeWire die Abtastrate des \
                      Titels übernimmt, kann in ~/.config/pipewire/pipewire.conf.d/ default.clock.allowed-rates gesetzt werden \
                      (z. B. [ 44100 48000 88200 96000 176400 192000 ]).",

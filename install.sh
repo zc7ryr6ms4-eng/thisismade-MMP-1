@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# MMP-1 – Installer für Ubuntu
+# thisismade MMP-1 – Installer für Ubuntu
 #
 #   wget -qO- https://raw.githubusercontent.com/zc7ryr6ms4-eng/thisismade-MMP-1/main/install.sh | bash
 #
@@ -45,4 +45,4 @@ chmod 644 "$TMP/pkg.deb"
 sudo apt-get update -qq || true
 sudo apt-get install -y "$TMP/pkg.deb"
 echo
-echo "Fertig! „MMP-1“ findest du jetzt in der GNOME-Übersicht. Im Terminal: mmp-1"
+echo "Fertig! „thisismade MMP-1“ findest du jetzt in der GNOME-Übersicht. Im Terminal: mmp-1"

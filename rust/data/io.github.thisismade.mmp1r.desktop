@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=MMP-1r
+Name=thisismade MMP-1
 GenericName=Musik-Mediathek
 GenericName[en]=Music Library Player
 Comment=Musik-Mediathek-Player mit CDP-2-Display, bit-perfect und CD-Import (Rust)

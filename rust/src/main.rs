@@ -1,4 +1,4 @@
-//! MMP-1r – Musik-Mediathek-Player für Ubuntu/GNOME in Rust.
+//! thisismade MMP-1 (Rust) – Musik-Mediathek-Player für Ubuntu/GNOME in Rust.
 //!
 //! Rust-Fassung von MMP-1 (GTK4, libadwaita, GStreamer): Mediathek mit bis zu 40 Orten,
 //! CDP-2-Display, bit-perfect-Wiedergabe aller GStreamer-Formate, Cover-Suche, CD-Import.

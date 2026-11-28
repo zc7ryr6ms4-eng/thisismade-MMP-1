@@ -1,4 +1,4 @@
-//! MMP-1r – Anwendung: Warteschlange, Einstellungen, Orte (max. 40), Cover-Automatik, CD, Selbsttest.
+//! thisismade MMP-1 (Rust) – Anwendung: Warteschlange, Einstellungen, Orte (max. 40), Cover-Automatik, CD, Selbsttest.
 
 use crate::engine::{Engine, Event, PlayState};
 use crate::library::{Album, Library, Track};

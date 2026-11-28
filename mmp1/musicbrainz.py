@@ -4,11 +4,11 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-from .util import APP_NAME, HOMEPAGE, VERSION
+from .util import APP_UA, HOMEPAGE, VERSION
 
 API = "https://musicbrainz.org/ws/2"
 CAA = "https://coverartarchive.org"
-UA = "%s/%s ( %s )" % (APP_NAME, VERSION, HOMEPAGE)
+UA = "%s/%s ( %s )" % (APP_UA, VERSION, HOMEPAGE)
 
 
 def _get(url, timeout=15, binary=False):

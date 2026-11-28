@@ -465,7 +465,7 @@ impl Ripper {
                     return;
                 }
                 if let Err(e) = write_tags(&dest, &self.meta, &t, self.cover.as_deref()) {
-                    eprintln!("MMP-1r: Tags ({}): {e}", self.fmt);
+                    eprintln!("thisismade MMP-1: Tags ({}): {e}", self.fmt);
                     self.tag_errors.borrow_mut().push(e);
                 }
                 {

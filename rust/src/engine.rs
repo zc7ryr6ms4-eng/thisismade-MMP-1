@@ -1,4 +1,4 @@
-//! MMP-1r Audio-Engine auf Basis von GStreamer (playbin) – aus dem CDP-2r, bit-perfect erweitert.
+//! thisismade MMP-1 (Rust) Audio-Engine auf Basis von GStreamer (playbin) – aus dem CDP-2r, bit-perfect erweitert.
 //!
 //! Bit-perfect: keine Software-Lautstärke, bei Tempo 100 % keine Umrechnung; der Pegelmesser
 //! hängt in einem Seitenzweig und zwingt dem Hauptpfad kein Format auf.

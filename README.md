@@ -24,11 +24,11 @@ Oder mit einem Befehl (lädt das neueste .deb und installiert alle Abhängigkeit
 wget -qO- https://raw.githubusercontent.com/zc7ryr6ms4-eng/thisismade-MMP-1/main/install.sh | bash
 ```
 
-Start: **MMP-1** in der GNOME-Übersicht, oder `mmp-1` im Terminal.
+Start: **thisismade MMP-1** in der GNOME-Übersicht, oder `mmp-1` im Terminal.
 
-## Rust-Fassung: MMP-1r
+## Rust-Fassung (mmp-1r)
 
-Im Ordner [`rust/`](rust) liegt **MMP-1r**, dasselbe Programm in Rust (gtk4-rs, libadwaita-rs, gstreamer-rs, lofty),
+Im Ordner [`rust/`](rust) liegt die Rust-Fassung von **thisismade MMP-1** (Befehl `mmp-1r`), dasselbe Programm in Rust (gtk4-rs, libadwaita-rs, gstreamer-rs, lofty),
 mit gleichem Aussehen und gleichen Funktionen, wie beim CDP-2r. Es lässt sich parallel zu MMP-1 installieren:
 
 | Paket | So installierst du es |
@@ -95,7 +95,7 @@ Ein Tag `v*` veröffentlicht ein Release mit .deb und Snap.
 * `mmp1/` – Programm (Python, GTK4, libadwaita, GStreamer)
   * `window.py` Oberfläche · `app.py` Steuerung · `engine.py` Wiedergabe (aus dem CDP-2) · `lcd.py` Display & Disc
   * `library.py` Mediathek · `ripper.py` CD-Import · `tagwrite.py` Tags/Cover · `musicbrainz.py`, `coverart.py` Internet-Daten
-* `rust/` – MMP-1r, die Rust-Fassung (eigenes .deb und eigener Snap)
+* `rust/` – die Rust-Fassung (mmp-1r) (eigenes .deb und eigener Snap)
 * `build-deb.sh`, `install.sh`, `snap/snapcraft.yaml` – Pakete
 * `tests/` – Tests
 

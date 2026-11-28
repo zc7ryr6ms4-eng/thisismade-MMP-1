@@ -139,7 +139,7 @@ class Mpris:
                 "CanSetFullscreen": GLib.Variant("b", False),
                 "Fullscreen": GLib.Variant("b", False),
                 "HasTrackList": GLib.Variant("b", False),
-                "Identity": GLib.Variant("s", "MMP-1"),
+                "Identity": GLib.Variant("s", "thisismade MMP-1"),
                 "DesktopEntry": GLib.Variant("s", self.desktop_entry),
                 "SupportedUriSchemes": GLib.Variant("as", ["file", "cdda"]),
                 "SupportedMimeTypes": GLib.Variant("as", MIME),

@@ -3,7 +3,8 @@
 use std::path::{Path, PathBuf};
 
 pub const APP_ID: &str = "io.github.thisismade.mmp1r";
-pub const APP_NAME: &str = "MMP-1r";
+pub const APP_NAME: &str = "thisismade MMP-1";
+pub const APP_UA: &str = "thisismade-MMP-1r";
 pub const APP_SLUG: &str = "mmp-1r";
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const HOMEPAGE: &str = "https://github.com/zc7ryr6ms4-eng/thisismade-MMP-1";

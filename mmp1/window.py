@@ -436,7 +436,7 @@ class MainWindow(Adw.ApplicationWindow):
         s = Gio.Menu()
         s.append("Einstellungen", "app.preferences")
         s.append("Tastenkürzel", "app.shortcuts")
-        s.append("Über MMP-1", "app.about")
+        s.append("Über thisismade MMP-1", "app.about")
         menu.append_section(None, s)
         mb = Gtk.MenuButton(icon_name="open-menu-symbolic", menu_model=menu)
         mb.set_tooltip_text("Menü")
@@ -1881,7 +1881,7 @@ class MainWindow(Adw.ApplicationWindow):
 
         page = Adw.PreferencesPage(title="Mediathek", icon_name="folder-music-symbolic")
         grp = Adw.PreferencesGroup(title="Orte (%d von 40)" % len(self.app.locations()),
-                                   description="Ordner, die MMP-1 nach Musik durchsucht – auch externe "
+                                   description="Ordner, die thisismade MMP-1 nach Musik durchsucht – auch externe "
                                                "Laufwerke und Netzwerkfreigaben.")
         add = Gtk.Button(icon_name="list-add-symbolic", valign=Gtk.Align.CENTER)
         add.add_css_class("flat")
@@ -1969,7 +1969,7 @@ class MainWindow(Adw.ApplicationWindow):
 
         page3 = Adw.PreferencesPage(title="Wiedergabe", icon_name="audio-speakers-symbolic")
         g5 = Adw.PreferencesGroup(title="Bit-perfect",
-                                  description="MMP-1 verändert die Auflösung nicht: kein Resampling, keine "
+                                  description="thisismade MMP-1 verändert die Auflösung nicht: kein Resampling, keine "
                                               "Software-Lautstärke, keine Umrechnung – bei Tempo 100 % und "
                                               "Lautstärke 100 % (dann leuchtet BIT-PERFECT im Display). "
                                               "Damit PipeWire die Abtastrate des Titels übernimmt, kann in "

@@ -183,7 +183,7 @@ def _taglist(meta, t, cover):
     year = str(meta.get("year") or "")
     if year.isdigit():
         put(Gst.TAG_DATE_TIME, Gst.DateTime.new_y(int(year)))
-    put(Gst.TAG_ENCODER, "MMP-1")
+    put(Gst.TAG_ENCODER, "thisismade MMP-1")
     if GstTag is not None:
         put(GstTag.TAG_MUSICBRAINZ_ALBUMID, meta.get("mb_release"))
         put(GstTag.TAG_MUSICBRAINZ_TRACKID, t.get("mb_recording"))
