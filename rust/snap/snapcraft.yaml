@@ -36,6 +36,8 @@ parts:
   mmp-1r:
     plugin: rust
     source: .
+    build-snaps: [rustup]
+    rust-channel: stable
     override-build: |
       craftctl default
       install -d $CRAFT_PART_INSTALL/usr/bin $CRAFT_PART_INSTALL/usr/share/applications $CRAFT_PART_INSTALL/usr/share/metainfo
