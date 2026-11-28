@@ -26,6 +26,19 @@ wget -qO- https://raw.githubusercontent.com/zc7ryr6ms4-eng/thisismade-MMP-1/main
 
 Start: **MMP-1** in der GNOME-Übersicht, oder `mmp-1` im Terminal.
 
+## Rust-Fassung: MMP-1r
+
+Im Ordner [`rust/`](rust) liegt **MMP-1r**, dasselbe Programm in Rust (gtk4-rs, libadwaita-rs, gstreamer-rs, lofty),
+mit gleichem Aussehen und gleichen Funktionen, wie beim CDP-2r. Es lässt sich parallel zu MMP-1 installieren:
+
+| Paket | So installierst du es |
+|---|---|
+| `mmp-1r_*_amd64.deb` | `sudo apt install ./mmp-1r_*_amd64.deb` |
+| `mmp-1r_*_amd64.snap` | `sudo snap install --dangerous ./mmp-1r_*_amd64.snap`, dann `sudo snap connect mmp-1r:optical-drive` |
+
+Selbst bauen: `cd rust && cargo build --release` (braucht `libgtk-4-dev libadwaita-1-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev`),
+`.deb` mit `bash rust/build-deb.sh`, Snap mit `cd rust && snapcraft`.
+
 ## Funktionen
 
 - **Mediathek:** Zuletzt hinzugefügt, Künstler, Alben, Titel, Genres, Lieblingstitel, Meistgespielt, Playlists, Suche
@@ -82,6 +95,7 @@ Ein Tag `v*` veröffentlicht ein Release mit .deb und Snap.
 * `mmp1/` – Programm (Python, GTK4, libadwaita, GStreamer)
   * `window.py` Oberfläche · `app.py` Steuerung · `engine.py` Wiedergabe (aus dem CDP-2) · `lcd.py` Display & Disc
   * `library.py` Mediathek · `ripper.py` CD-Import · `tagwrite.py` Tags/Cover · `musicbrainz.py`, `coverart.py` Internet-Daten
+* `rust/` – MMP-1r, die Rust-Fassung (eigenes .deb und eigener Snap)
 * `build-deb.sh`, `install.sh`, `snap/snapcraft.yaml` – Pakete
 * `tests/` – Tests
 
