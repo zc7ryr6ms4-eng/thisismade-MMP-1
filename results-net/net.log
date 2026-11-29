@@ -1,0 +1,18 @@
+{
+ "cover_candidates": 9,
+ "sources": [
+  "Deezer",
+  "iTunes"
+ ],
+ "deezer_candidates": 1,
+ "deezer_bytes": 106103,
+ "best": {
+  "source": "iTunes",
+  "title": "Discovery",
+  "artist": "Daft Punk"
+ },
+ "cover_bytes": 220989,
+ "discid_releases": [],
+ "discid_err": "MusicBrainz: HTTP 503"
+}
+NETTEST FAILED

@@ -1,0 +1,6 @@
+thisismade MMP-1 1.0.3 · GTK 4.14 · libadwaita 1.5 · GStreamer GStreamer 1.24.2
+CD-Quelle: cdparanoiasrc
+Wiedergabe-Kern: playbin
+Import-Formate: flac, alac, mp3, mp3v0, opus, ogg, wav, aiff
+Fehlende Elemente: keine
+mutagen 1.46.0
