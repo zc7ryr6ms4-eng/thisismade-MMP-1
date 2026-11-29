@@ -1,0 +1,81 @@
+    Updating crates.io index
+     Locking 159 packages to highest compatible versions
+      Adding cairo-rs v0.20.12 (available: v0.22.11)
+      Adding gstreamer v0.23.7 (available: v0.25.4)
+      Adding gstreamer-pbutils v0.23.5 (available: v0.25.4)
+      Adding gtk4 v0.9.7 (available: v0.11.5)
+      Adding libadwaita v0.7.2 (available: v0.9.2)
+      Adding lofty v0.21.1 (available: v0.25.5)
+      Adding target-lexicon v0.13.5 (available: v0.13.6)
+      Adding ureq v2.12.1 (available: v3.5.2)
+   Compiling mmp-1r v1.0.3 (/home/runner/work/thisismade-MMP-1/thisismade-MMP-1/rust)
+warning: variable does not need to be mutable
+    --> src/app.rs:1240:61
+     |
+1240 |     fn selftest_rip(self: &Rc<Self>, mut todo: Vec<String>, mut results: serde_json::Map<String, serde_json::Value>) {
+     |                                                             ----^^^^^^^
+     |                                                             |
+     |                                                             help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `0` is never read
+  --> src/engine.rs:44:12
+   |
+44 |     Seeked(i64),
+   |     ------ ^^^
+   |     |
+   |     field in this variant
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+help: consider changing the field to be of unit type to suppress this warning while preserving the field numbering, or remove the field
+   |
+44 -     Seeked(i64),
+44 +     Seeked(()),
+   |
+
+warning: methods `stretch` and `cover` are never used
+   --> src/engine.rs:184:12
+    |
+ 86 | impl Engine {
+    | ----------- methods in this implementation
+...
+184 |     pub fn stretch(&self) -> bool {
+    |            ^^^^^^^
+...
+190 |     pub fn cover(&self) -> Option<Vec<u8>> {
+    |            ^^^^^
+
+warning: variant `Center` is never constructed
+  --> src/lcd.rs:27:5
+   |
+25 | pub enum Align {
+   |          ----- variant in this enum
+26 |     Left,
+27 |     Center,
+   |     ^^^^^^
+   |
+   = note: `Align` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+
+warning: method `connected` is never used
+   --> src/mpris.rs:110:12
+    |
+ 85 | impl Mpris {
+    | ---------- method in this implementation
+...
+110 |     pub fn connected(&self) -> bool {
+    |            ^^^^^^^^^
+
+warning: field `length_ms` is never read
+  --> src/net.rs:81:9
+   |
+77 | pub struct MbTrack {
+   |            ------- field in this struct
+...
+81 |     pub length_ms: u64,
+   |         ^^^^^^^^^
+   |
+   = note: `MbTrack` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: `mmp-1r` (bin "mmp-1r") generated 6 warnings (run `cargo fix --bin "mmp-1r" -p mmp-1r` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 18.23s

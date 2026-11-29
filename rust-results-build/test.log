@@ -1,0 +1,78 @@
+   Compiling mmp-1r v1.0.3 (/home/runner/work/thisismade-MMP-1/thisismade-MMP-1/rust)
+warning: variable does not need to be mutable
+    --> src/app.rs:1240:61
+     |
+1240 |     fn selftest_rip(self: &Rc<Self>, mut todo: Vec<String>, mut results: serde_json::Map<String, serde_json::Value>) {
+     |                                                             ----^^^^^^^
+     |                                                             |
+     |                                                             help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `0` is never read
+  --> src/engine.rs:44:12
+   |
+44 |     Seeked(i64),
+   |     ------ ^^^
+   |     |
+   |     field in this variant
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+help: consider changing the field to be of unit type to suppress this warning while preserving the field numbering, or remove the field
+   |
+44 -     Seeked(i64),
+44 +     Seeked(()),
+   |
+
+warning: methods `stretch` and `cover` are never used
+   --> src/engine.rs:184:12
+    |
+ 86 | impl Engine {
+    | ----------- methods in this implementation
+...
+184 |     pub fn stretch(&self) -> bool {
+    |            ^^^^^^^
+...
+190 |     pub fn cover(&self) -> Option<Vec<u8>> {
+    |            ^^^^^
+
+warning: variant `Center` is never constructed
+  --> src/lcd.rs:27:5
+   |
+25 | pub enum Align {
+   |          ----- variant in this enum
+26 |     Left,
+27 |     Center,
+   |     ^^^^^^
+   |
+   = note: `Align` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+
+warning: method `connected` is never used
+   --> src/mpris.rs:110:12
+    |
+ 85 | impl Mpris {
+    | ---------- method in this implementation
+...
+110 |     pub fn connected(&self) -> bool {
+    |            ^^^^^^^^^
+
+warning: `mmp-1r` (bin "mmp-1r" test) generated 5 warnings (run `cargo fix --bin "mmp-1r" -p mmp-1r --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 4.90s
+     Running unittests src/main.rs (target/release/build/mmp-1r/c20290a05f3552eb/out/mmp_1r-c20290a05f3552eb)
+
+running 12 tests
+test engine::tests::peak_formats ... ok
+test net::tests::deezer ... ok
+test net::tests::matching ... ok
+test net::tests::parse ... ok
+test util::tests::fmt ... ok
+test util::tests::discid ... ok
+test util::tests::exts ... ok
+test util::tests::safe ... ok
+test util::tests::target ... ok
+test util::tests::sorting ... ok
+test util::tests::uris ... ok
+test util::tests::m3u ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

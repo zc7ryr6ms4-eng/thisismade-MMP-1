@@ -1,0 +1,186 @@
+libEGL warning: DRI3 error: Could not get DRI3 device
+libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering
+dbus-daemon[7522]: [session uid=0 pid=7522 pidfd=5] Activating service name='org.a11y.Bus' requested by ':1.0' (uid=0 pid=7536 comm="mmp-1r" label="docker-default (enforce)")
+dbus-daemon[7522]: [session uid=0 pid=7522 pidfd=5] Successfully activated service 'org.a11y.Bus'
+STEP start
+dbus-daemon[7559]: Activating service name='org.a11y.atspi.Registry' requested by ':1.0' (uid=0 pid=7536 comm="mmp-1r" label="docker-default (enforce)")
+dbus-daemon[7559]: Successfully activated service 'org.a11y.atspi.Registry'
+SpiRegistry daemon is running with well-known name - org.a11y.atspi.Registry
+STEP scanned
+WARNING: Glycin running without sandbox.
+Screenshot /__w/thisismade-MMP-1/thisismade-MMP-1/shots/01-alben.png 1310 850
+STEP play
+STEP check_play
+Screenshot /__w/thisismade-MMP-1/thisismade-MMP-1/shots/02-titel.png 1310 850
+STEP tempo
+WARNING: Glycin running without sandbox.
+Screenshot /__w/thisismade-MMP-1/thisismade-MMP-1/shots/03-deck.png 1310 850
+STEP formats 0
+STEP formats 1
+STEP formats 2
+STEP formats 3
+Screenshot /__w/thisismade-MMP-1/thisismade-MMP-1/shots/04-album.png 1310 850
+STEP formats 4
+STEP formats 5
+STEP formats 6
+Screenshot /__w/thisismade-MMP-1/thisismade-MMP-1/shots/05-kuenstler.png 1310 850
+STEP formats 7
+STEP formats 8
+STEP formats 9
+STEP formats 10
+STEP formats 11
+STEP formats 12
+STEP rip flac
+STEP rip alac
+STEP rip mp3
+STEP rip opus
+STEP rip ogg
+STEP rip wavpack
+STEP rip wav
+STEP rip aiff
+STEP finish
+SELFTEST OK {
+  "albums": 4,
+  "all_formats_play": true,
+  "bitperfect": true,
+  "checks": {
+    "all_formats_play": true,
+    "bitperfect": true,
+    "cover_folder": true,
+    "levels": true,
+    "playing": true,
+    "rip": true,
+    "scan": true,
+    "tempo": true
+  },
+  "display_title": "ARTIST B – HI-RES",
+  "levels": 672,
+  "played_formats": [
+    "AIFF",
+    "FLAC",
+    "M4A",
+    "MKA",
+    "MP3",
+    "OGG",
+    "OPUS",
+    "WAV",
+    "WMA",
+    "WV"
+  ],
+  "pos1_s": 3.12,
+  "resolution": "96 kHz · 24 bit · FLAC",
+  "rip": {
+    "aiff": {
+      "album": "Test-CD",
+      "cover": true,
+      "err": "",
+      "ok": 2,
+      "tag_errors": [],
+      "titles": [
+        "Erster Titel",
+        "Zweiter Titel"
+      ],
+      "track2": 2
+    },
+    "alac": {
+      "album": "Test-CD",
+      "cover": true,
+      "err": "",
+      "ok": 2,
+      "tag_errors": [],
+      "titles": [
+        "Erster Titel",
+        "Zweiter Titel"
+      ],
+      "track2": 2
+    },
+    "flac": {
+      "album": "Test-CD",
+      "cover": true,
+      "err": "",
+      "ok": 2,
+      "tag_errors": [],
+      "titles": [
+        "Erster Titel",
+        "Zweiter Titel"
+      ],
+      "track2": 2
+    },
+    "mp3": {
+      "album": "Test-CD",
+      "cover": true,
+      "err": "",
+      "ok": 2,
+      "tag_errors": [],
+      "titles": [
+        "Erster Titel",
+        "Zweiter Titel"
+      ],
+      "track2": 2
+    },
+    "ogg": {
+      "album": "Test-CD",
+      "cover": true,
+      "err": "",
+      "ok": 2,
+      "tag_errors": [],
+      "titles": [
+        "Erster Titel",
+        "Zweiter Titel"
+      ],
+      "track2": 2
+    },
+    "opus": {
+      "album": "Test-CD",
+      "cover": true,
+      "err": "",
+      "ok": 2,
+      "tag_errors": [],
+      "titles": [
+        "Erster Titel",
+        "Zweiter Titel"
+      ],
+      "track2": 2
+    },
+    "wav": {
+      "album": "Test-CD",
+      "cover": true,
+      "err": "",
+      "ok": 2,
+      "tag_errors": [],
+      "titles": [
+        "Erster Titel",
+        "Zweiter Titel"
+      ],
+      "track2": 2
+    },
+    "wavpack": {
+      "album": "Test-CD",
+      "cover": true,
+      "err": "",
+      "ok": 2,
+      "tag_errors": [],
+      "titles": [
+        "Erster Titel",
+        "Zweiter Titel"
+      ],
+      "track2": 2
+    }
+  },
+  "rip_formats_available": [
+    "flac",
+    "alac",
+    "mp3",
+    "mp3v0",
+    "opus",
+    "ogg",
+    "wavpack",
+    "wav",
+    "aiff"
+  ],
+  "state": "playing",
+  "tempo_dsp": true,
+  "tempo_state": "playing",
+  "tracks": 12,
+  "with_cover": 3
+}
