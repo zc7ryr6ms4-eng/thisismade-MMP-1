@@ -11,7 +11,6 @@ sudo apt install libgtk-4-dev libadwaita-1-dev libgstreamer1.0-dev libgstreamer-
 cargo build --release        # Programm: target/release/mmp-1r
 cargo test                   # Unit-Tests
 bash build-deb.sh            # .deb nach dist/
-snapcraft                    # Snap
 ```
 
 Module: `ui.rs` Oberfläche · `app.rs` Steuerung · `engine.rs` Wiedergabe (aus dem CDP-2r) · `lcd.rs` Display & Disc ·

@@ -12,7 +12,7 @@ trap 'rm -rf "$TMP"' EXIT
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd || echo .)"
 
 if ! command -v apt-get >/dev/null; then
-  echo "Dieses Skript ist für Ubuntu/Debian (apt) gedacht. Alternativ: sudo snap install --dangerous mmp-1_*.snap" >&2
+  echo "Dieses Skript ist für Ubuntu/Debian (apt) gedacht." >&2
   exit 1
 fi
 

@@ -16,7 +16,6 @@ Unter [**Releases**](../../releases/latest) liegen die fertigen Pakete:
 | Paket | So installierst du es |
 |---|---|
 | `mmp-1_*_all.deb` | doppelt anklicken (App-Zentrum) oder `sudo apt install ./mmp-1_*_all.deb` |
-| `mmp-1_*_amd64.snap` | `sudo snap install --dangerous ./mmp-1_*_amd64.snap` – danach einmal: `sudo snap connect mmp-1:optical-drive` und `sudo snap connect mmp-1:removable-media` |
 
 Oder mit einem Befehl (lädt das neueste .deb und installiert alle Abhängigkeiten):
 
@@ -28,16 +27,15 @@ Start: **thisismade MMP-1** in der GNOME-Übersicht, oder `mmp-1` im Terminal.
 
 ## Rust-Fassung (mmp-1r)
 
-Im Ordner [`rust/`](rust) liegt die Rust-Fassung von **thisismade MMP-1** (Befehl `mmp-1r`), dasselbe Programm in Rust (gtk4-rs, libadwaita-rs, gstreamer-rs, lofty),
+Im Ordner [`rust/`](rust) liegt die Rust-Fassung **thisismade MMP-1 RUST** (Befehl `mmp-1r`), dasselbe Programm in Rust (gtk4-rs, libadwaita-rs, gstreamer-rs, lofty),
 mit gleichem Aussehen und gleichen Funktionen, wie beim CDP-2r. Es lässt sich parallel zu MMP-1 installieren:
 
 | Paket | So installierst du es |
 |---|---|
 | `mmp-1r_*_amd64.deb` | `sudo apt install ./mmp-1r_*_amd64.deb` |
-| `mmp-1r_*_amd64.snap` | `sudo snap install --dangerous ./mmp-1r_*_amd64.snap`, dann `sudo snap connect mmp-1r:optical-drive` |
 
 Selbst bauen: `cd rust && cargo build --release` (braucht `libgtk-4-dev libadwaita-1-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev`),
-`.deb` mit `bash rust/build-deb.sh`, Snap mit `cd rust && snapcraft`.
+`.deb` mit `bash rust/build-deb.sh`.
 
 ## Funktionen
 
@@ -82,21 +80,20 @@ sudo apt install python3-gi python3-gi-cairo python3-mutagen gir1.2-gtk-4.0 gir1
 python3 -m mmp1            # starten
 python3 -m mmp1 --check    # Codecs und CD-Unterstützung prüfen
 bash build-deb.sh          # .deb nach dist/
-snapcraft                  # Snap bauen
 ```
 
 Jeder Push wird auf GitHub Actions auf **Ubuntu 24.04, 26.04 und 26.10** mit echtem GTK4/libadwaita/GStreamer
 getestet: Mediathek in 12 Formaten einlesen, jedes Format abspielen, Bit-perfect (96 kHz/24 bit), Tempo,
-CD-Import-Kette (FLAC/MP3/Opus/Ogg/WAV mit Tags und Cover), Screenshots; dazu .deb und Snap bauen und installieren.
-Ein Tag `v*` veröffentlicht ein Release mit .deb und Snap.
+CD-Import-Kette (FLAC/MP3/Opus/Ogg/WAV mit Tags und Cover), Screenshots; dazu das .deb bauen und installieren.
+Ein Tag `v*` veröffentlicht ein Release mit den .deb-Paketen.
 
 ## Projektaufbau
 
 * `mmp1/` – Programm (Python, GTK4, libadwaita, GStreamer)
   * `window.py` Oberfläche · `app.py` Steuerung · `engine.py` Wiedergabe (aus dem CDP-2) · `lcd.py` Display & Disc
   * `library.py` Mediathek · `ripper.py` CD-Import · `tagwrite.py` Tags/Cover · `musicbrainz.py`, `coverart.py` Internet-Daten
-* `rust/` – die Rust-Fassung (mmp-1r) (eigenes .deb und eigener Snap)
-* `build-deb.sh`, `install.sh`, `snap/snapcraft.yaml` – Pakete
+* `rust/` – die Rust-Fassung (mmp-1r) (eigenes .deb)
+* `build-deb.sh`, `install.sh` – Pakete
 * `tests/` – Tests
 
 Lizenz: BSD 3-Clause (siehe LICENSE)
