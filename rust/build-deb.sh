@@ -40,7 +40,7 @@ Maintainer: thisismade <noreply@github.com>
 Homepage: https://github.com/zc7ryr6ms4-eng/thisismade-MMP-1
 Depends: libc6 (>= 2.39), libgtk-4-1 (>= 4.14), libadwaita-1-0 (>= 1.5), libglib2.0-0t64 | libglib2.0-0, libcairo2, libpango-1.0-0, libgdk-pixbuf-2.0-0, libgstreamer1.0-0 (>= 1.24), libgstreamer-plugins-base1.0-0, gstreamer1.0-plugins-base, gstreamer1.0-plugins-good, gstreamer1.0-plugins-bad, gstreamer1.0-plugins-ugly, gstreamer1.0-libav
 Recommends: gstreamer1.0-pipewire | gstreamer1.0-pulseaudio, eject, fonts-inter
-Description: thisismade MMP-1 – Musik-Mediathek-Player mit CDP-2-Display (Rust)
+Description: thisismade MMP-1 RUST – Musik-Mediathek-Player mit CDP-2-Display (Rust)
  Rust-Fassung von MMP-1: Mediathek mit Alben, Künstlern, Titeln, Genres und
  Playlists, kombiniert mit dem roten LED-Display, der drehenden Disc und den
  Tasten des thisismade CDP-2. Bis zu 40 Musikordner, bit-perfect-Wiedergabe

@@ -284,7 +284,7 @@ impl Ui {
         shb.add_css_class("flat");
         let brand = gtk::Box::new(gtk::Orientation::Vertical, 0);
         brand.append(&label("thisismade", "brand", 0.0));
-        brand.append(&label(&format!("MMP-1 {VERSION} / MUSIK MEDIATHEK PLAYER"), "brand-sub", 0.0));
+        brand.append(&label(&format!("MMP-1 {VERSION} RUST / MUSIK MEDIATHEK PLAYER"), "brand-sub", 0.0));
         shb.set_title_widget(Some(&brand));
         stv.add_top_bar(&shb);
         let sbox = gtk::Box::new(gtk::Orientation::Vertical, 0);
@@ -350,7 +350,7 @@ impl Ui {
         let s2 = gio::Menu::new();
         s2.append(Some("Einstellungen"), Some("app.preferences"));
         s2.append(Some("Tastenkürzel"), Some("app.shortcuts"));
-        s2.append(Some("Über thisismade MMP-1"), Some("app.about"));
+        s2.append(Some("Über thisismade MMP-1 RUST"), Some("app.about"));
         menu.append_section(None, &s2);
         let mb = gtk::MenuButton::builder().icon_name("open-menu-symbolic").menu_model(&menu).tooltip_text("Menü").build();
         hb.pack_end(&mb);

@@ -1,5 +1,5 @@
 name: mmp-1r
-title: thisismade MMP-1
+title: thisismade MMP-1 RUST
 base: core24
 version: '1.0.3'
 summary: Musik-Mediathek-Player mit CDP-2-Display und CD-Import (Rust)

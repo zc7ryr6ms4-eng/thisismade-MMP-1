@@ -1,6 +1,6 @@
 ## thisismade MMP-1 1.0.3
 
-**Neu in 1.0.3:** Versionsnummer oben in der Kopfzeile hinter „MMP-1“.
+**Neu in 1.0.3:** Versionsnummer oben in der Kopfzeile hinter „MMP-1“. Die Rust-Fassung heißt jetzt **thisismade MMP-1 RUST** (Kopfzeile, GNOME-Übersicht, Über-Dialog, Mediensteuerung).
 
 **Neu in 1.0.2:** Cover-Suche zusätzlich bei **Deezer** (Python- und Rust-Fassung). Treffer erscheinen im Dialog „Cover suchen …“ und werden bei der automatischen Suche eingesetzt, wenn Album und Interpret eindeutig passen.
 

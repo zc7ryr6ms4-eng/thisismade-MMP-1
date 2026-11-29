@@ -3,7 +3,7 @@
   <id>io.github.thisismade.mmp1r</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>BSD-3-Clause</project_license>
-  <name>thisismade MMP-1</name>
+  <name>thisismade MMP-1 RUST</name>
   <summary>Music library player with CDP-2 display and CD import</summary>
   <summary xml:lang="de">Musik-Mediathek-Player mit CDP-2-Display und CD-Import</summary>
   <developer id="io.github.thisismade">
