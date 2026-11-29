@@ -284,7 +284,7 @@ impl Ui {
         shb.add_css_class("flat");
         let brand = gtk::Box::new(gtk::Orientation::Vertical, 0);
         brand.append(&label("thisismade", "brand", 0.0));
-        brand.append(&label("MMP-1 / MUSIK MEDIATHEK PLAYER", "brand-sub", 0.0));
+        brand.append(&label(&format!("MMP-1 {VERSION} / MUSIK MEDIATHEK PLAYER"), "brand-sub", 0.0));
         shb.set_title_widget(Some(&brand));
         stv.add_top_bar(&shb);
         let sbox = gtk::Box::new(gtk::Orientation::Vertical, 0);

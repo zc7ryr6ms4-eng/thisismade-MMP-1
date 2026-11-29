@@ -1,7 +1,7 @@
 name: mmp-1
 title: thisismade MMP-1
 base: core24
-version: '1.0.2'
+version: '1.0.3'
 summary: Musik-Mediathek-Player mit CDP-2-Display und CD-Import
 description: |
   Alle Musik an einem Platz: Mediathek mit Alben, Künstlern, Titeln, Genres und

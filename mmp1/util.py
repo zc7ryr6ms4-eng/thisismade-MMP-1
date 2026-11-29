@@ -8,7 +8,7 @@ APP_ID = "io.github.thisismade.mmp1"
 APP_NAME = "thisismade MMP-1"
 APP_UA = "thisismade-MMP-1"
 APP_SLUG = "mmp-1"
-VERSION = "1.0.2"
+VERSION = "1.0.3"
 HOMEPAGE = "https://github.com/zc7ryr6ms4-eng/thisismade-MMP-1"
 
 # Alles, was GStreamer (mit plugins-good/bad/ugly und libav) abspielen kann.

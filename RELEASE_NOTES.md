@@ -1,4 +1,6 @@
-## thisismade MMP-1 1.0.2
+## thisismade MMP-1 1.0.3
+
+**Neu in 1.0.3:** Versionsnummer oben in der Kopfzeile hinter „MMP-1“.
 
 **Neu in 1.0.2:** Cover-Suche zusätzlich bei **Deezer** (Python- und Rust-Fassung). Treffer erscheinen im Dialog „Cover suchen …“ und werden bei der automatischen Suche eingesetzt, wenn Album und Interpret eindeutig passen.
 
@@ -7,10 +9,10 @@ Neuer Name: **thisismade MMP-1** (Python- und Rust-Fassung). Neu ist die Rust-Fa
 **Installieren**
 | Datei | Fassung | Installation |
 |---|---|---|
-| `mmp-1_1.0.2_all.deb` | Python | `sudo apt install ./mmp-1_1.0.2_all.deb` |
-| `mmp-1_1.0.2_amd64.snap` | Python | `sudo snap install --dangerous ./mmp-1_1.0.2_amd64.snap` |
-| `mmp-1r_1.0.2_amd64.deb` | Rust | `sudo apt install ./mmp-1r_1.0.2_amd64.deb` |
-| `mmp-1r_1.0.2_amd64.snap` | Rust | `sudo snap install --dangerous ./mmp-1r_1.0.2_amd64.snap` |
+| `mmp-1_1.0.3_all.deb` | Python | `sudo apt install ./mmp-1_1.0.3_all.deb` |
+| `mmp-1_1.0.3_amd64.snap` | Python | `sudo snap install --dangerous ./mmp-1_1.0.3_amd64.snap` |
+| `mmp-1r_1.0.3_amd64.deb` | Rust | `sudo apt install ./mmp-1r_1.0.3_amd64.deb` |
+| `mmp-1r_1.0.3_amd64.snap` | Rust | `sudo snap install --dangerous ./mmp-1r_1.0.3_amd64.snap` |
 
 Beim Snap danach einmal: `sudo snap connect mmp-1:optical-drive` (bzw. `mmp-1r:optical-drive`) und `…:removable-media`.
 Läuft auf Ubuntu 24.04 LTS, 26.04 LTS und 26.10 (GNOME 46–51).
