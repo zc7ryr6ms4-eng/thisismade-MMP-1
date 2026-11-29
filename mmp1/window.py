@@ -293,7 +293,7 @@ class MainWindow(Adw.ApplicationWindow):
         hb.set_show_end_title_buttons(False)
         brand = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         brand.append(label("thisismade", "brand"))
-        brand.append(label("MMP-1 %s / MUSIK MEDIATHEK PLAYER" % util.VERSION, "brand-sub"))
+        brand.append(label("MMP-1 %s / MUSIK MEDIATHEK PLAYER" % VERSION, "brand-sub"))
         hb.set_title_widget(brand)
         hb.add_css_class("flat")
         tv.add_top_bar(hb)
