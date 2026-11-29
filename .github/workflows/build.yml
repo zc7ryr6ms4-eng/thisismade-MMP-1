@@ -27,7 +27,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 -m unittest tests.test_unit -v
-      - name: Netz-Test (MusicBrainz, Cover Art Archive, iTunes)
+      - name: Netz-Test (MusicBrainz, Cover Art Archive, iTunes, Deezer)
         run: python3 tests/test_net.py | tee net.log
         continue-on-error: true
       - uses: actions/upload-artifact@v4

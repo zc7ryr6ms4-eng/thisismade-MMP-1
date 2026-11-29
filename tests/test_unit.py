@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from mmp1 import util  # noqa: E402
 from mmp1.musicbrainz import credit_name, parse_releases  # noqa: E402
-from mmp1.coverart import best_match  # noqa: E402
+from mmp1.coverart import best_match, deezer_query, parse_deezer  # noqa: E402
 
 MB = {
     "id": "disc1",
@@ -112,6 +112,20 @@ class Covers(unittest.TestCase):
         self.assertIs(best_match(c, "Daft Punk", "Discovery"), c[0])
         self.assertIsNone(best_match(c, "Daft Punk", "Random Access Memories"))
         self.assertIsNone(best_match(c, "Anderer", "Homework"))
+
+    def test_deezer(self):
+        self.assertEqual(deezer_query("Daft Punk", "Discovery"), 'artist:"Daft Punk" album:"Discovery"')
+        self.assertEqual(deezer_query("Unbekannter Interpret", 'Say "Hi"'), 'album:"Say  Hi"')
+        data = {"data": [
+            {"title": "Discovery", "md5_image": "abc", "artist": {"name": "Daft Punk"},
+             "cover_medium": "https://x/250.jpg", "cover_big": "https://x/500.jpg", "cover_xl": "https://x/1000.jpg"},
+            {"title": "Ohne Bild", "md5_image": "", "artist": {"name": "X"}, "cover_xl": "https://x/leer.jpg"}]}
+        c = parse_deezer(data)
+        self.assertEqual(len(c), 1)
+        self.assertEqual((c[0]["source"], c[0]["url"], c[0]["fallback"], c[0]["thumb"]),
+                         ("Deezer", "https://x/1000.jpg", "https://x/500.jpg", "https://x/250.jpg"))
+        self.assertIs(best_match(c, "Daft Punk", "Discovery"), c[0])
+        self.assertEqual(parse_deezer({"error": {"type": "Exception", "code": 4}}), [])
 
 
 if __name__ == "__main__":

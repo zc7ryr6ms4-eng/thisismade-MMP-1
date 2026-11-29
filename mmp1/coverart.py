@@ -1,4 +1,4 @@
-"""Album-Cover im Internet suchen (MusicBrainz + Cover Art Archive, ersatzweise iTunes).
+"""Album-Cover im Internet suchen (MusicBrainz + Cover Art Archive, ersatzweise iTunes und Deezer).
 
 Nur Standardbibliothek – läuft in einem Arbeits-Thread.
 """
@@ -84,7 +84,50 @@ def search(artist, album, limit=8):
                         "fallback": art.replace("100x100bb", "600x600bb")})
     except (urllib.error.URLError, OSError, ValueError):
         pass
+    # 3) Deezer (frei, ohne Schlüssel; Cover bis 1000×1000)
+    try:
+        out += _deezer(artist, album, limit)
+    except (urllib.error.URLError, OSError, ValueError):
+        pass
     return out
+
+
+def deezer_query(artist, album):
+    """Erweiterte Deezer-Suche: album:"…" artist:"…" (Anführungszeichen entfernt)."""
+    q = 'album:"%s"' % album.replace('"', " ").strip()
+    if artist and not artist.lower().startswith("unbekannt"):
+        q = 'artist:"%s" ' % artist.replace('"', " ").strip() + q
+    return q
+
+
+def parse_deezer(data, limit=8):
+    """Antwort von api.deezer.com/search/album → Kandidaten (ohne Platzhalter-Cover)."""
+    out = []
+    if not isinstance(data, dict) or data.get("error"):
+        return out
+    for r in data.get("data") or []:
+        xl, big = r.get("cover_xl") or "", r.get("cover_big") or ""
+        if not r.get("md5_image") or not (xl or big):
+            continue                                    # Deezer liefert sonst ein leeres Platzhalterbild
+        out.append({"source": "Deezer", "title": r.get("title", ""),
+                    "artist": (r.get("artist") or {}).get("name", ""), "year": "",
+                    "thumb": r.get("cover_medium") or big or xl,
+                    "url": xl or big, "fallback": big or xl})
+        if len(out) >= limit:
+            break
+    return out
+
+
+def _deezer(artist, album, limit):
+    url = "https://api.deezer.com/search/album?" + urllib.parse.urlencode(
+        {"q": deezer_query(artist, album), "limit": limit})
+    res = parse_deezer(_get(url), limit)
+    if not res and artist and not artist.lower().startswith("unbekannt"):
+        # erweiterte Suche zu streng (z. B. „feat.“, Schreibweise) → freie Suche
+        url = "https://api.deezer.com/search/album?" + urllib.parse.urlencode(
+            {"q": "%s %s" % (artist, album), "limit": limit})
+        res = parse_deezer(_get(url), limit)
+    return res
 
 
 def _norm(s):

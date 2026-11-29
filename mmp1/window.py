@@ -1911,7 +1911,7 @@ class MainWindow(Adw.ApplicationWindow):
         page.add(grp)
         g2 = Adw.PreferencesGroup(title="Album-Artwork")
         r1 = Adw.SwitchRow(title="Fehlende Cover automatisch im Internet suchen",
-                           subtitle="MusicBrainz / Cover Art Archive, ersatzweise iTunes")
+                           subtitle="MusicBrainz / Cover Art Archive, ersatzweise iTunes und Deezer")
         r1.set_active(s["auto_covers"])
         r1.connect("notify::active", lambda r, _p: self.app.setting("auto_covers", r.get_active()))
         r2 = Adw.SwitchRow(title="Gefundene Cover in den Album-Ordner speichern",

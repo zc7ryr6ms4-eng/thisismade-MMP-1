@@ -1,4 +1,4 @@
-//! Internet: MusicBrainz (CD-Daten), Cover Art Archive und iTunes (Cover). Blockierend – nur in Threads aufrufen.
+//! Internet: MusicBrainz (CD-Daten), Cover Art Archive, iTunes und Deezer (Cover). Blockierend – nur in Threads aufrufen.
 
 use crate::util::{APP_UA, HOMEPAGE, VERSION};
 use serde_json::Value;
@@ -320,6 +320,55 @@ pub fn search(artist: &str, album: &str, limit: usize) -> Vec<Candidate> {
             });
         }
     }
+    // Deezer: frei, ohne Schlüssel, Cover bis 1000×1000
+    let dz = |q: &str| {
+        get_json(&format!("https://api.deezer.com/search/album?q={}&limit={limit}", enc(q)))
+            .map(|v| parse_deezer(&v, limit))
+            .unwrap_or_default()
+    };
+    let mut d = dz(&deezer_query(artist, &album));
+    if d.is_empty() && !unknown(artist) {
+        d = dz(&format!("{artist} {album}")); // erweiterte Suche zu streng → freie Suche
+    }
+    out.extend(d);
+    out
+}
+
+/// Erweiterte Deezer-Suche: artist:"…" album:"…" (Anführungszeichen entfernt).
+pub fn deezer_query(artist: &str, album: &str) -> String {
+    let mut q = format!("album:\"{}\"", album.replace('"', " ").trim());
+    if !unknown(artist) {
+        q = format!("artist:\"{}\" {q}", artist.replace('"', " ").trim());
+    }
+    q
+}
+
+/// Antwort von api.deezer.com/search/album → Kandidaten (ohne Platzhalter-Cover).
+pub fn parse_deezer(v: &Value, limit: usize) -> Vec<Candidate> {
+    let mut out = Vec::new();
+    if v.get("error").is_some() {
+        return out;
+    }
+    for r in v.get("data").and_then(Value::as_array).cloned().unwrap_or_default() {
+        let (xl, big, med) = (s(&r, "cover_xl"), s(&r, "cover_big"), s(&r, "cover_medium"));
+        if s(&r, "md5_image").is_empty() || (xl.is_empty() && big.is_empty()) {
+            continue; // Deezer liefert sonst ein leeres Platzhalterbild
+        }
+        let url = if xl.is_empty() { big.clone() } else { xl.clone() };
+        let fallback = if big.is_empty() { xl.clone() } else { big.clone() };
+        out.push(Candidate {
+            source: "Deezer".into(),
+            title: s(&r, "title"),
+            artist: r.get("artist").map(|a| s(a, "name")).unwrap_or_default(),
+            year: String::new(),
+            thumb: if med.is_empty() { fallback.clone() } else { med },
+            url,
+            fallback,
+        });
+        if out.len() >= limit {
+            break;
+        }
+    }
     out
 }
 
@@ -392,5 +441,24 @@ mod tests {
         assert_eq!(best_match(&cands, "Daft Punk", "Discovery").map(|x| x.title.as_str()), Some("Discovery (Remastered)"));
         assert!(best_match(&cands, "Daft Punk", "Random Access Memories").is_none());
         assert!(best_match(&cands, "Anderer", "Homework").is_none());
+    }
+
+    #[test]
+    fn deezer() {
+        assert_eq!(deezer_query("Daft Punk", "Discovery"), r#"artist:"Daft Punk" album:"Discovery""#);
+        assert_eq!(deezer_query("Unbekannter Interpret", r#"Say "Hi""#), r#"album:"Say  Hi""#);
+        let v: Value = serde_json::from_str(
+            r#"{"data":[{"title":"Discovery","md5_image":"abc","artist":{"name":"Daft Punk"},
+            "cover_medium":"https://x/250.jpg","cover_big":"https://x/500.jpg","cover_xl":"https://x/1000.jpg"},
+            {"title":"Ohne Bild","md5_image":"","artist":{"name":"X"},"cover_xl":"https://x/leer.jpg"}]}"#,
+        )
+        .unwrap();
+        let c = parse_deezer(&v, 8);
+        assert_eq!(c.len(), 1);
+        assert_eq!((c[0].source.as_str(), c[0].url.as_str(), c[0].fallback.as_str(), c[0].thumb.as_str()),
+                   ("Deezer", "https://x/1000.jpg", "https://x/500.jpg", "https://x/250.jpg"));
+        assert!(best_match(&c, "Daft Punk", "Discovery").is_some());
+        let e: Value = serde_json::from_str(r#"{"error":{"type":"Exception","code":4}}"#).unwrap();
+        assert!(parse_deezer(&e, 8).is_empty());
     }
 }

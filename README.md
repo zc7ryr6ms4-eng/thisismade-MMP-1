@@ -50,7 +50,7 @@ Selbst bauen: `cd rust && cargo build --release` (braucht `libgtk-4-dev libadwai
   Das Display zeigt **BIT-PERFECT**, unten **Interpret – Titel** und rechts **Auflösung · Dateityp**
   (z. B. `96 kHz · 24 bit · FLAC`) – wie beim CDP-2.
 - **Album-Artwork:** aus der Datei oder dem Ordner (cover.jpg, folder.jpg …). Fehlende Cover sucht MMP-1 automatisch
-  im Internet (MusicBrainz/Cover Art Archive, ersatzweise iTunes) und legt sie als `cover.jpg` in den Original-Ordner.
+  im Internet (MusicBrainz/Cover Art Archive, ersatzweise iTunes und Deezer) und legt sie als `cover.jpg` in den Original-Ordner.
   In der Albumansicht: **Cover suchen …** zum Auswählen.
 - **Audio-CD:** abspielen und **importieren** mit Fehlerkorrektur (cdparanoia), Titeldaten und Cover von MusicBrainz,
   wählbar FLAC, ALAC, MP3, AAC, Opus, Ogg, WavPack, WAV, AIFF. Ablage: `<Ziel>/<Interpret>/<Album>/NN Titel.ext`.

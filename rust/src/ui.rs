@@ -2455,7 +2455,7 @@ impl App {
         let g2 = adw::PreferencesGroup::builder().title("Album-Artwork").build();
         let r1 = adw::SwitchRow::builder()
             .title("Fehlende Cover automatisch im Internet suchen")
-            .subtitle("MusicBrainz / Cover Art Archive, ersatzweise iTunes")
+            .subtitle("MusicBrainz / Cover Art Archive, ersatzweise iTunes und Deezer")
             .active(s.auto_covers)
             .build();
         {
